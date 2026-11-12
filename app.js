@@ -19,6 +19,7 @@ const rotasCooperativaVendedor = require("./routes/cooperativa_vendedor.route.js
 
 const app = express();//Inicializa o servidor express
 app.use(express.json());
+app.use(express.urlencoded({extended: true}));
 app.use(helmet());//Protege o cabeçalho das request
 app.use(cors());
 app.use(morgan('dev'));

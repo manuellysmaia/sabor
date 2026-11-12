@@ -1,0 +1,1559 @@
+<!DOCTYPE html>
+<html>
+    <body>
+        <!--Aqui fica uma lista de produtos--><!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Produtos | Painel administrativo</title>
+
+  <style>
+    :root {
+      --verde: #31511f;
+      --verde-escuro: #203817;
+      --verde-medio: #4d702b;
+      --verde-claro: #edf5e8;
+      --lima: #a8df65;
+      --creme: #f8f7f1;
+      --branco: #ffffff;
+      --texto: #24331d;
+      --texto-claro: #687261;
+      --borda: #dce7d3;
+      --sombra: 0 10px 30px rgba(27, 48, 20, .10);
+      --sombra-forte: 0 18px 45px rgba(15, 35, 10, .20);
+      --erro: #a83232;
+      --erro-fundo: #fff1f1;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--creme);
+      color: var(--texto);
+      font-family: "DM Sans", Arial, Helvetica, sans-serif;
+    }
+
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: wait; opacity: .6; }
+    [hidden] { display: none !important; }
+
+    :focus-visible {
+      outline: 3px solid var(--verde-medio);
+      outline-offset: 3px;
+    }
+
+    .admin-layout {
+      display: grid;
+      grid-template-columns: 248px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    /* Navegação */
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      padding: 30px 20px;
+      color: var(--branco);
+      background: linear-gradient(
+        160deg, var(--verde), var(--verde-escuro)
+      );
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 46px;
+    }
+
+    .brand-symbol {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: var(--lima);
+      color: var(--verde-escuro);
+      font-family: Georgia, serif;
+      font-size: 27px;
+      font-weight: 800;
+    }
+
+    .brand strong { display: block; font-size: 1.05rem; }
+
+    .brand small {
+      display: block;
+      margin-top: 4px;
+      color: rgba(255, 255, 255, .72);
+      font-size: .75rem;
+    }
+
+    .nav-label {
+      margin: 0 12px 12px;
+      color: rgba(255, 255, 255, .58);
+      font-size: .7rem;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px;
+      border: 1px solid rgba(255, 255, 255, .12);
+      border-radius: 12px;
+      background: rgba(168, 223, 101, .15);
+      color: var(--branco);
+      text-decoration: none;
+      font-size: .9rem;
+      font-weight: 700;
+    }
+
+    .nav-count {
+      min-width: 26px;
+      padding: 4px 7px;
+      border-radius: 20px;
+      background: var(--lima);
+      color: var(--verde-escuro);
+      text-align: center;
+      font-size: .72rem;
+    }
+
+    .sidebar-note {
+      margin-top: auto;
+      padding: 18px 12px 0;
+      border-top: 1px solid rgba(255, 255, 255, .15);
+      color: rgba(255, 255, 255, .7);
+      font-size: .78rem;
+      line-height: 1.7;
+    }
+
+    /* Conteúdo */
+
+    .main { min-width: 0; }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      min-height: 78px;
+      padding: 18px 38px;
+      border-bottom: 1px solid var(--borda);
+      background: var(--branco);
+    }
+
+    .breadcrumb { color: var(--texto-claro); font-size: .85rem; }
+    .breadcrumb span { color: var(--verde); font-weight: 700; }
+
+    .admin-tag {
+      padding: 8px 12px;
+      border-radius: 30px;
+      background: var(--verde-claro);
+      color: var(--verde);
+      font-size: .75rem;
+      font-weight: 800;
+    }
+
+    .content {
+      width: 100%;
+      max-width: 1560px;
+      margin: auto;
+      padding: 36px 38px;
+    }
+
+    .page-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 28px;
+    }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--verde-medio);
+      font-size: .72rem;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      color: var(--verde-escuro);
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: clamp(2rem, 4vw, 2.8rem);
+    }
+
+    .page-description {
+      margin: 10px 0 0;
+      color: var(--texto-claro);
+      font-size: .92rem;
+      line-height: 1.6;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 43px;
+      padding: 11px 17px;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      font-size: .84rem;
+      font-weight: 800;
+      transition: background .2s, transform .2s;
+    }
+
+    .btn:hover:not(:disabled) { transform: translateY(-1px); }
+    .btn-primary { background: var(--verde); color: white; }
+    .btn-primary:hover { background: var(--verde-medio); }
+    .btn-lime { background: var(--lima); color: var(--verde-escuro); }
+    .btn-lime:hover { background: #96cd56; }
+
+    .btn-secondary {
+      border-color: var(--borda);
+      background: white;
+      color: var(--verde);
+    }
+
+    .btn-secondary:hover { background: var(--verde-claro); }
+    .btn-danger { background: var(--erro); color: white; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+
+    .stat {
+      position: relative;
+      overflow: hidden;
+      padding: 23px;
+      border: 1px solid var(--borda);
+      border-radius: 17px;
+      background: var(--branco);
+      box-shadow: 0 5px 18px rgba(29, 53, 21, .035);
+    }
+
+    .stat:first-child {
+      border-color: var(--verde);
+      background: var(--verde);
+      color: white;
+    }
+
+    .stat-label {
+      display: block;
+      margin-bottom: 14px;
+      color: var(--texto-claro);
+      font-size: .8rem;
+    }
+
+    .stat:first-child .stat-label { color: rgba(255,255,255,.8); }
+    .stat-value { font-size: 2rem; font-weight: 800; }
+
+    .stat-note {
+      display: block;
+      margin-top: 7px;
+      color: var(--texto-claro);
+      font-size: .73rem;
+    }
+
+    .stat:first-child .stat-note { color: rgba(255,255,255,.7); }
+
+    /* Lista */
+
+    .panel {
+      overflow: hidden;
+      border: 1px solid var(--borda);
+      border-radius: 18px;
+      background: var(--branco);
+      box-shadow: var(--sombra);
+    }
+
+    .panel-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 24px;
+      border-bottom: 1px solid var(--borda);
+    }
+
+    .panel-heading h2 { margin: 0; font-size: 1.08rem; }
+    .panel-heading p {
+      margin: 6px 0 0;
+      color: var(--texto-claro);
+      font-size: .8rem;
+    }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: minmax(180px, 1fr) 210px;
+      gap: 14px;
+      padding: 20px 24px;
+      background: #fbfcf9;
+    }
+
+    .control-label {
+      display: block;
+      margin-bottom: 7px;
+      color: var(--texto-claro);
+      font-size: .75rem;
+      font-weight: 700;
+    }
+
+    .control {
+      width: 100%;
+      min-height: 44px;
+      padding: 11px 13px;
+      border: 1px solid var(--borda);
+      border-radius: 9px;
+      background: white;
+      color: var(--texto);
+    }
+
+    .control:focus {
+      border-color: var(--verde-medio);
+      outline: 2px solid rgba(77,112,43,.15);
+    }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: .83rem;
+    }
+
+    th {
+      padding: 15px 20px;
+      border-bottom: 1px solid var(--borda);
+      background: #f5f8f1;
+      color: var(--texto-claro);
+      font-size: .67rem;
+      letter-spacing: .7px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 17px 20px;
+      border-bottom: 1px solid #edf2e8;
+      vertical-align: middle;
+    }
+
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr:hover { background: #fcfdfb; }
+
+    .product-cell {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      min-width: 220px;
+    }
+
+    .thumbnail, .image-placeholder {
+      flex: 0 0 55px;
+      width: 55px;
+      height: 55px;
+      border: 1px solid var(--borda);
+      border-radius: 11px;
+      background: var(--verde-claro);
+      object-fit: cover;
+    }
+
+    .image-placeholder {
+      display: grid;
+      place-items: center;
+      color: var(--verde-medio);
+      font-size: .65rem;
+      text-align: center;
+    }
+
+    .product-name { display: block; font-weight: 800; }
+    .product-id {
+      display: block;
+      margin-top: 5px;
+      color: var(--texto-claro);
+      font-size: .72rem;
+    }
+
+    .category-pill {
+      display: inline-block;
+      max-width: 200px;
+      padding: 6px 9px;
+      border-radius: 20px;
+      background: var(--verde-claro);
+      color: var(--verde);
+      overflow-wrap: anywhere;
+      font-size: .73rem;
+      font-weight: 700;
+    }
+
+    .muted { color: var(--texto-claro); }
+    .price { color: var(--verde-escuro); font-weight: 800; white-space: nowrap; }
+    .old-price { color: var(--texto-claro); white-space: nowrap; }
+
+    .row-actions { display: flex; gap: 7px; }
+
+    .action {
+      min-height: 35px;
+      padding: 8px 10px;
+      border: 1px solid var(--borda);
+      border-radius: 8px;
+      background: white;
+      color: var(--verde);
+      font-size: .74rem;
+      font-weight: 700;
+    }
+
+    .action:hover { background: var(--verde-claro); }
+    .action.delete { border-color: #f0d6d6; color: var(--erro); }
+    .action.delete:hover { background: var(--erro-fundo); }
+
+    .panel-footer {
+      padding: 16px 24px;
+      border-top: 1px solid var(--borda);
+      color: var(--texto-claro);
+      font-size: .76rem;
+    }
+
+    .state {
+      padding: 55px 24px;
+      color: var(--texto-claro);
+      text-align: center;
+    }
+
+    .state h3 { margin: 0 0 8px; color: var(--verde-escuro); }
+    .state p { margin: 0; line-height: 1.6; }
+
+    .notice {
+      margin-bottom: 20px;
+      padding: 15px 18px;
+      border: 1px solid var(--borda);
+      border-radius: 12px;
+      background: var(--verde-claro);
+      color: var(--verde-escuro);
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .notice.error {
+      border-color: #efcece;
+      background: var(--erro-fundo);
+      color: var(--erro);
+    }
+
+    /* Modais nativos */
+
+    dialog {
+      width: min(94vw, 760px);
+      max-height: 92vh;
+      padding: 0;
+      overflow: auto;
+      border: 0;
+      border-radius: 20px;
+      background: var(--branco);
+      color: var(--texto);
+      box-shadow: var(--sombra-forte);
+    }
+
+    dialog::backdrop {
+      background: rgba(17, 35, 12, .58);
+      backdrop-filter: blur(4px);
+    }
+
+    .dialog-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 26px 28px;
+      border-bottom: 1px solid var(--borda);
+    }
+
+    .dialog-header h2 {
+      margin: 0;
+      color: var(--verde-escuro);
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 1.8rem;
+    }
+
+    .dialog-header p {
+      margin: 8px 0 0;
+      color: var(--texto-claro);
+      font-size: .82rem;
+      line-height: 1.5;
+    }
+
+    .close-button {
+      display: grid;
+      flex: 0 0 35px;
+      place-items: center;
+      width: 35px;
+      height: 35px;
+      border: 0;
+      border-radius: 50%;
+      background: var(--verde-claro);
+      color: var(--verde);
+      font-size: 1.4rem;
+    }
+
+    .dialog-body { padding: 24px 28px; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .full { grid-column: 1 / -1; }
+
+    .field label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: .8rem;
+      font-weight: 800;
+    }
+
+    .field small {
+      display: block;
+      margin-top: 7px;
+      color: var(--texto-claro);
+      font-size: .72rem;
+      line-height: 1.5;
+    }
+
+    .image-area {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 18px;
+      border: 1px dashed #bed0ad;
+      border-radius: 13px;
+      background: #f7faf3;
+    }
+
+    .preview {
+      display: grid;
+      flex: 0 0 90px;
+      place-items: center;
+      width: 90px;
+      height: 90px;
+      overflow: hidden;
+      border-radius: 12px;
+      background: #e5efdc;
+      color: var(--verde-medio);
+      font-size: .73rem;
+    }
+
+    .preview img { width: 100%; height: 100%; object-fit: cover; }
+    .image-fields { flex: 1; min-width: 0; }
+    input[type="file"] { max-width: 100%; font-size: .78rem; }
+
+    .dialog-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      padding: 20px 28px;
+      border-top: 1px solid var(--borda);
+      background: #fbfcf9;
+    }
+
+    .delete-dialog { width: min(94vw, 460px); }
+
+    .delete-description {
+      margin: 0;
+      color: var(--texto-claro);
+      line-height: 1.7;
+      overflow-wrap: anywhere;
+    }
+
+    .delete-description strong { color: var(--texto); }
+
+    @media (max-width: 1100px) {
+      .admin-layout { grid-template-columns: 200px minmax(0, 1fr); }
+      .content { padding: 28px 24px; }
+      .topbar { padding-inline: 24px; }
+      .sidebar { padding-inline: 15px; }
+    }
+
+    @media (max-width: 800px) {
+      .admin-layout { display: block; }
+      .sidebar {
+        position: static;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        height: auto;
+        padding: 16px 20px;
+      }
+      .brand { margin: 0; }
+      .nav-label, .sidebar-note { display: none; }
+      .nav-item { gap: 15px; padding: 10px 12px; }
+      .topbar { min-height: 62px; }
+      .stats { gap: 12px; }
+      .stat { padding: 18px; }
+    }
+
+    @media (max-width: 560px) {
+      .content { padding: 25px 15px; }
+      .topbar { padding-inline: 15px; }
+      .page-heading { align-items: stretch; flex-direction: column; }
+      .page-heading .btn { align-self: flex-start; }
+      .stats { grid-template-columns: 1fr; }
+      .stat { padding: 18px 22px; }
+      .stat-value { font-size: 1.7rem; }
+      .stat-label { margin-bottom: 8px; }
+      .toolbar { grid-template-columns: 1fr; padding: 18px; }
+      .panel-heading { padding: 20px 18px; }
+      .panel-heading .btn { padding-inline: 12px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .full { grid-column: auto; }
+      .dialog-header, .dialog-body { padding: 22px 20px; }
+      .dialog-footer { padding: 18px 20px; }
+      .image-area { align-items: flex-start; flex-direction: column; }
+      .image-fields { width: 100%; }
+      .brand small { display: none; }
+      .brand strong { font-size: .9rem; }
+      .brand-symbol { width: 35px; height: 35px; }
+      .admin-tag { font-size: .65rem; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="admin-layout">
+    <aside class="sidebar" aria-label="Navegação administrativa">
+      <div class="brand">
+        <span class="brand-symbol" aria-hidden="true">V</span>
+        <div>
+          <strong>Verde Mercado</strong>
+          <small>Painel administrativo</small>
+        </div>
+      </div>
+
+      <nav aria-label="Menu principal">
+        <p class="nav-label">Gerenciamento</p>
+        <a class="nav-item" href="#catalogo" aria-current="page">
+          Produtos
+          <span class="nav-count" id="navCount">—</span>
+        </a>
+      </nav>
+
+      <p class="sidebar-note">
+        Gestão do catálogo<br>
+        Cadastre, organize e mantenha seus produtos atualizados.
+      </p>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="breadcrumb">
+          Administração / <span>Produtos</span>
+        </div>
+        <span class="admin-tag">Gestão do catálogo</span>
+      </header>
+
+      <div class="content">
+        <section class="page-heading" aria-labelledby="pageTitle">
+          <div>
+            <p class="eyebrow">Seu catálogo, sempre atualizado</p>
+            <h1 id="pageTitle">Produtos</h1>
+            <p class="page-description">
+              Gerencie as informações e os preços dos seus produtos.
+            </p>
+          </div>
+
+          <button class="btn btn-lime" id="newProduct" type="button">
+            <span aria-hidden="true">+</span> Novo produto
+          </button>
+        </section>
+
+        <div id="notification" class="notice" role="status"
+             aria-live="polite" hidden></div>
+
+        <section class="stats" aria-label="Indicadores do catálogo">
+          <article class="stat">
+            <span class="stat-label">Produtos cadastrados</span>
+            <strong class="stat-value" id="totalProducts">—</strong>
+            <small class="stat-note">Total de itens no catálogo</small>
+          </article>
+
+          <article class="stat">
+            <span class="stat-label">Categorias</span>
+            <strong class="stat-value" id="totalCategories">—</strong>
+            <small class="stat-note">Categorias identificadas no catálogo</small>
+          </article>
+
+          <article class="stat">
+            <span class="stat-label">Produtos com desconto</span>
+            <strong class="stat-value" id="discountProducts">—</strong>
+            <small class="stat-note">Preço atual menor que o preço anterior</small>
+          </article>
+        </section>
+
+        <section class="panel" id="catalogo" aria-labelledby="catalogTitle">
+          <header class="panel-heading">
+            <div>
+              <h2 id="catalogTitle">Catálogo de produtos</h2>
+              <p>Consulte e gerencie os itens cadastrados.</p>
+            </div>
+            <button class="btn btn-secondary" id="reload" type="button">
+              Atualizar lista
+            </button>
+          </header>
+
+          <div class="toolbar">
+            <div>
+              <label class="control-label" for="search">Buscar produto</label>
+              <input
+                class="control"
+                id="search"
+                type="search"
+                placeholder="Nome, categoria ou ID..."
+                autocomplete="off"
+              >
+            </div>
+
+            <div>
+              <label class="control-label" for="categoryFilter">Categoria</label>
+              <select class="control" id="categoryFilter">
+                <option value="">Todas as categorias</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="listState" class="state" role="status">
+            Carregando produtos...
+          </div>
+
+          <div class="table-wrap" id="tableWrap" hidden>
+            <table aria-label="Produtos cadastrados">
+              <thead>
+                <tr>
+                  <th scope="col">Produto</th>
+                  <th scope="col">Categoria</th>
+                  <th scope="col">Unidade</th>
+                  <th scope="col">Preço</th>
+                  <th scope="col">Preço anterior</th>
+                  <th scope="col">Selo</th>
+                  <th scope="col">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="productsBody"></tbody>
+            </table>
+          </div>
+
+          <footer class="panel-footer" id="listCount" aria-live="polite">
+            Aguardando carregamento.
+          </footer>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Cadastro e edição -->
+  <dialog id="productDialog" aria-labelledby="dialogTitle">
+    <form id="productForm">
+      <header class="dialog-header">
+        <div>
+          <h2 id="dialogTitle">Novo produto</h2>
+          <p>Preencha os dados. Campos com * são obrigatórios.</p>
+        </div>
+        <button class="close-button" id="closeProduct" type="button"
+                aria-label="Fechar formulário">×</button>
+      </header>
+
+      <div class="dialog-body">
+        <div id="formError" class="notice error" role="alert" hidden></div>
+
+        <div class="form-grid">
+          <div class="field full">
+            <label for="name">Nome do produto *</label>
+            <input class="control" id="name" name="name"
+                   maxlength="255" required placeholder="Ex.: Tomate italiano">
+          </div>
+
+          <div class="field">
+            <label for="category">Código da categoria</label>
+            <input class="control" id="category" name="category"
+                   maxlength="255" placeholder="Ex.: legumes">
+            <small>Identificador utilizado pela aplicação.</small>
+          </div>
+
+          <div class="field">
+            <label for="categoryLabel">Nome da categoria</label>
+            <input class="control" id="categoryLabel" name="categoryLabel"
+                   maxlength="255" placeholder="Ex.: Legumes">
+            <small>Nome apresentado ao cliente.</small>
+          </div>
+
+          <div class="field">
+            <label for="unit">Unidade</label>
+            <input class="control" id="unit" name="unit"
+                   maxlength="255" placeholder="Ex.: kg, unidade, maço">
+          </div>
+
+          <div class="field">
+            <label for="badge">Selo</label>
+            <input class="control" id="badge" name="badge"
+                   maxlength="255" placeholder="Ex.: Orgânico, Oferta">
+          </div>
+
+          <div class="field">
+            <label for="price">Preço atual *</label>
+            <input class="control" id="price" name="price"
+                   type="text" inputmode="decimal" required
+                   placeholder="Ex.: 12,90" aria-describedby="priceHelp">
+            <small id="priceHelp">
+              Use vírgula ou ponto decimal, sem separador de milhares.
+            </small>
+          </div>
+
+          <div class="field">
+            <label for="oldPrice">Preço anterior *</label>
+            <input class="control" id="oldPrice" name="oldPrice"
+                   type="text" inputmode="decimal" required
+                   placeholder="Ex.: 15,90">
+            <small>Se não houver desconto, repita o preço atual.</small>
+          </div>
+
+          <div class="field full">
+            <div class="image-area">
+              <div class="preview" id="imagePreview">Sem imagem</div>
+
+              <div class="image-fields">
+                <div id="uploadField">
+                  <label for="imageFile">Imagem do produto *</label>
+                  <input id="imageFile" name="image" type="file"
+                         accept="image/*">
+                  <small>Selecione uma imagem para cadastrar o produto.</small>
+                </div>
+
+                <div id="imageUrlField" hidden>
+                  <label for="imageUrl">URL ou caminho da imagem</label>
+                  <input class="control" id="imageUrl" type="text"
+                         placeholder="/uploads/imagem.jpg">
+                  <small>
+                    A rota de atualização atual permite alterar o caminho,
+                    mas não recebe um novo arquivo.
+                  </small>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="dialog-footer">
+        <button class="btn btn-secondary" id="cancelProduct" type="button">
+          Cancelar
+        </button>
+        <button class="btn btn-primary" id="saveProduct" type="submit">
+          Cadastrar produto
+        </button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- Confirmação de exclusão -->
+  <dialog class="delete-dialog" id="deleteDialog"
+          aria-labelledby="deleteTitle">
+    <header class="dialog-header">
+      <div>
+        <h2 id="deleteTitle">Excluir produto?</h2>
+        <p>Esta ação não pode ser desfeita.</p>
+      </div>
+      <button class="close-button" id="closeDelete" type="button"
+              aria-label="Fechar confirmação">×</button>
+    </header>
+
+    <div class="dialog-body">
+      <div id="deleteError" class="notice error" role="alert" hidden></div>
+      <p class="delete-description">
+        Deseja remover <strong id="deleteProductName"></strong>
+        do catálogo?
+      </p>
+    </div>
+
+    <footer class="dialog-footer">
+      <button class="btn btn-secondary" id="cancelDelete" type="button">
+        Cancelar
+      </button>
+      <button class="btn btn-danger" id="confirmDelete" type="button">
+        Excluir produto
+      </button>
+    </footer>
+  </dialog>
+
+  <script>
+    "use strict";
+
+    /*
+     * Sem prefixo: front-end e API na mesma origem.
+     * Caso o router esteja montado em /api, use "/api".
+     * Para outra origem, use por exemplo "http://localhost:3000".
+     */
+    const API_BASE = "";
+
+    /*
+     * Origem utilizada para resolver /uploads/...
+     * Se o servidor de imagens for diferente, ajuste esta constante.
+     */
+    const IMAGE_BASE = window.location.origin;
+
+    const $ = (id) => document.getElementById(id);
+
+    const state = {
+      products: [],
+      editingId: null,
+      deletingId: null,
+      saving: false,
+      deleting: false,
+      loading: false,
+      loadError: false,
+      previewObjectUrl: null
+    };
+
+    const money = new Intl.NumberFormat("pt-BR", {
+      style: "currency",
+      currency: "BRL"
+    });
+
+    const productDialog = $("productDialog");
+    const deleteDialog = $("deleteDialog");
+    const form = $("productForm");
+
+    function endpoint(path) {
+      return API_BASE.replace(/\/$/, "") + path;
+    }
+
+    async function request(path, options = {}) {
+      const response = await fetch(endpoint(path), options);
+      const text = await response.text();
+
+      let data = null;
+
+      if (text) {
+        try {
+          data = JSON.parse(text);
+        } catch {
+          if (response.ok) {
+            throw new Error("A API retornou uma resposta que não é JSON.");
+          }
+        }
+      }
+
+      if (!response.ok) {
+        const message =
+          data?.error ||
+          data?.mensagem ||
+          data?.erro ||
+          `Não foi possível concluir a operação (HTTP ${response.status}).`;
+
+        throw new Error(String(message));
+      }
+
+      return data;
+    }
+
+    function showNotice(message, error = false) {
+      const box = $("notification");
+      box.textContent = message;
+      box.classList.toggle("error", error);
+      box.hidden = false;
+    }
+
+    function showLocalError(id, message) {
+      $(id).textContent = message;
+      $(id).hidden = false;
+    }
+
+    function categoryKey(product) {
+      const code = String(product.category ?? "").trim();
+      const label = String(product.categoryLabel ?? "").trim();
+
+      // Prefixos evitam colisão entre código e rótulo.
+      return code ? `code:${code}` : label ? `label:${label}` : "";
+    }
+
+    function categoryName(product) {
+      return String(product.categoryLabel || product.category || "Sem categoria");
+    }
+
+    function getCategories() {
+      const categories = new Map();
+
+      for (const product of state.products) {
+        const key = categoryKey(product);
+        if (key && !categories.has(key)) {
+          categories.set(key, categoryName(product));
+        }
+      }
+
+      return categories;
+    }
+
+    function updateStats() {
+      $("totalProducts").textContent = state.products.length;
+      $("navCount").textContent = state.products.length;
+      $("totalCategories").textContent = getCategories().size;
+      $("discountProducts").textContent = state.products.filter(
+        (product) => Number(product.oldPrice) > Number(product.price)
+      ).length;
+    }
+
+    function updateCategoryFilter() {
+      const select = $("categoryFilter");
+      const previous = select.value;
+
+      select.replaceChildren(new Option("Todas as categorias", ""));
+
+      const categories = [...getCategories()].sort(
+        (a, b) => a[1].localeCompare(b[1], "pt-BR")
+      );
+
+      for (const [key, label] of categories) {
+        select.add(new Option(label, key));
+      }
+
+      if (categories.some(([key]) => key === previous)) {
+        select.value = previous;
+      }
+    }
+
+    function normalizeSearch(value) {
+      return String(value ?? "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase();
+    }
+
+    function getFilteredProducts() {
+      const term = normalizeSearch($("search").value.trim());
+      const category = $("categoryFilter").value;
+
+      return state.products.filter((product) => {
+        const searchable = normalizeSearch([
+          product.id,
+          product.name,
+          product.category,
+          product.categoryLabel
+        ].join(" "));
+
+        return (!term || searchable.includes(term)) &&
+          (!category || categoryKey(product) === category);
+      });
+    }
+
+    function safeImageUrl(value) {
+      if (!String(value ?? "").trim()) return "";
+
+      try {
+        const url = new URL(String(value).trim(), IMAGE_BASE);
+        return ["http:", "https:"].includes(url.protocol) ? url.href : "";
+      } catch {
+        return "";
+      }
+    }
+
+    function createPlaceholder() {
+      const placeholder = document.createElement("span");
+      placeholder.className = "image-placeholder";
+      placeholder.textContent = "Sem imagem";
+      placeholder.setAttribute("aria-hidden", "true");
+      return placeholder;
+    }
+
+    function createThumbnail(product) {
+      const url = safeImageUrl(product.image);
+      if (!url) return createPlaceholder();
+
+      const image = document.createElement("img");
+      image.className = "thumbnail";
+      image.src = url;
+      image.alt = "";
+      image.loading = "lazy";
+      image.addEventListener("error", () => {
+        image.replaceWith(createPlaceholder());
+      }, { once: true });
+
+      return image;
+    }
+
+    function appendCell(row, value, className = "") {
+      const cell = document.createElement("td");
+      cell.textContent = String(value ?? "");
+      if (className) cell.className = className;
+      row.append(cell);
+      return cell;
+    }
+
+    function formatMoney(value) {
+      if (value === null || value === undefined || value === "") return "—";
+      const number = Number(value);
+      return Number.isFinite(number) ? money.format(number) : "—";
+    }
+
+    function renderProducts() {
+      const body = $("productsBody");
+      const listState = $("listState");
+
+      body.replaceChildren();
+
+      if (state.loading || state.loadError) {
+        $("tableWrap").hidden = true;
+        listState.hidden = false;
+        listState.textContent = state.loading
+          ? "Carregando produtos..."
+          : "Não foi possível carregar o catálogo. Tente atualizar a lista.";
+        $("listCount").textContent = state.loading
+          ? "Carregamento em andamento."
+          : "Catálogo indisponível.";
+        return;
+      }
+
+      const products = getFilteredProducts();
+
+      $("tableWrap").hidden = products.length === 0;
+      listState.hidden = products.length > 0;
+
+      if (!products.length) {
+        const heading = document.createElement("h3");
+        heading.textContent = state.products.length
+          ? "Nenhum resultado encontrado"
+          : "Seu catálogo ainda está vazio";
+
+        const description = document.createElement("p");
+        description.textContent = state.products.length
+          ? "Ajuste a busca ou o filtro de categoria."
+          : 'Clique em "Novo produto" para cadastrar o primeiro item.';
+
+        listState.replaceChildren(heading, description);
+      }
+
+      const fragment = document.createDocumentFragment();
+
+      for (const product of products) {
+        const row = document.createElement("tr");
+
+        const productCell = document.createElement("td");
+        const productInfo = document.createElement("div");
+        productInfo.className = "product-cell";
+
+        const text = document.createElement("div");
+        const name = document.createElement("span");
+        name.className = "product-name";
+        name.textContent = product.name || "Produto sem nome";
+
+        const id = document.createElement("span");
+        id.className = "product-id";
+        id.textContent = `ID #${product.id}`;
+
+        text.append(name, id);
+        productInfo.append(createThumbnail(product), text);
+        productCell.append(productInfo);
+        row.append(productCell);
+
+        const categoryCell = document.createElement("td");
+        const category = document.createElement("span");
+        category.className = "category-pill";
+        category.textContent = categoryName(product);
+        categoryCell.append(category);
+        row.append(categoryCell);
+
+        appendCell(row, product.unit || "—", "muted");
+        appendCell(row, formatMoney(product.price), "price");
+        appendCell(row, formatMoney(product.oldPrice), "old-price");
+        appendCell(row, product.badge || "—", "muted");
+
+        const actionsCell = document.createElement("td");
+        const actions = document.createElement("div");
+        actions.className = "row-actions";
+
+        const edit = document.createElement("button");
+        edit.type = "button";
+        edit.className = "action";
+        edit.textContent = "Editar";
+        edit.setAttribute("aria-label", `Editar ${product.name}`);
+        edit.addEventListener("click", () => openProductDialog(product));
+
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "action delete";
+        remove.textContent = "Excluir";
+        remove.setAttribute("aria-label", `Excluir ${product.name}`);
+        remove.addEventListener("click", () => openDeleteDialog(product));
+
+        actions.append(edit, remove);
+        actionsCell.append(actions);
+        row.append(actionsCell);
+        fragment.append(row);
+      }
+
+      body.append(fragment);
+      $("listCount").textContent =
+        `Exibindo ${products.length} de ${state.products.length} produto(s).`;
+    }
+
+    async function loadProducts() {
+      if (state.loading) return false;
+
+      state.loading = true;
+      state.loadError = false;
+      $("reload").disabled = true;
+      $("catalogo").setAttribute("aria-busy", "true");
+      renderProducts();
+
+      try {
+        const products = await request("localhost:3000/api/produto/listar");
+
+        if (!Array.isArray(products)) {
+          throw new Error("Formato inesperado: a listagem deve retornar um array.");
+        }
+
+        state.products = products;
+        updateStats();
+        updateCategoryFilter();
+        return true;
+      } catch (error) {
+        state.loadError = true;
+        showNotice(`Erro ao carregar os produtos: ${error.message}`, true);
+        return false;
+      } finally {
+        state.loading = false;
+        $("reload").disabled = false;
+        $("catalogo").setAttribute("aria-busy", "false");
+        renderProducts();
+      }
+    }
+
+    function releasePreviewUrl() {
+      if (state.previewObjectUrl) {
+        URL.revokeObjectURL(state.previewObjectUrl);
+        state.previewObjectUrl = null;
+      }
+    }
+
+    function renderPreview(url) {
+      const preview = $("imagePreview");
+      preview.replaceChildren();
+
+      if (!url) {
+        preview.textContent = "Sem imagem";
+        return;
+      }
+
+      const image = document.createElement("img");
+      image.src = url;
+      image.alt = "Prévia da imagem do produto";
+      image.addEventListener("error", () => {
+        preview.textContent = "Imagem indisponível";
+      }, { once: true });
+
+      preview.append(image);
+    }
+
+    function decimalInput(value) {
+      if (value === null || value === undefined || value === "") return "";
+      const number = Number(value);
+      return Number.isFinite(number)
+        ? number.toFixed(2).replace(".", ",")
+        : String(value);
+    }
+
+    function openProductDialog(product = null) {
+      if (state.saving) return;
+
+      form.reset();
+      releasePreviewUrl();
+      $("formError").hidden = true;
+      state.editingId = product ? product.id : null;
+
+      for (const id of ["name", "category", "categoryLabel", "unit", "badge"]) {
+        $(id).value = product?.[id] ?? "";
+      }
+
+      $("price").value = product ? decimalInput(product.price) : "";
+      $("oldPrice").value = product ? decimalInput(product.oldPrice) : "";
+      $("imageUrl").value = product?.image ?? "";
+
+      $("uploadField").hidden = Boolean(product);
+      $("imageUrlField").hidden = !product;
+      $("imageFile").required = !product;
+      $("imageFile").disabled = Boolean(product);
+      $("imageUrl").disabled = !product;
+
+      $("dialogTitle").textContent = product ? "Editar produto" : "Novo produto";
+      $("saveProduct").textContent = product
+        ? "Salvar alterações"
+        : "Cadastrar produto";
+
+      renderPreview(product ? safeImageUrl(product.image) : "");
+      productDialog.showModal();
+    }
+
+    function closeProductDialog() {
+      if (!state.saving) productDialog.close();
+    }
+
+    /*
+     * DECIMAL(10,2): até 8 dígitos inteiros e 2 decimais.
+     * Esta interface aceita preços não negativos.
+     */
+    function parsePrice(value, label) {
+      const normalized = String(value).trim().replace(",", ".");
+
+      if (!/^\d{1,8}(?:\.\d{1,2})?$/.test(normalized)) {
+        throw new Error(
+          `${label}: informe um valor entre 0 e 99999999,99, ` +
+          "com até duas casas decimais e sem separadores de milhares."
+        );
+      }
+
+      return Number(normalized).toFixed(2);
+    }
+
+    function collectProductData() {
+      const name = $("name").value.trim();
+      if (!name) throw new Error("Informe o nome do produto.");
+
+      return {
+        name,
+        category: $("category").value.trim(),
+        categoryLabel: $("categoryLabel").value.trim(),
+        unit: $("unit").value.trim(),
+        price: parsePrice($("price").value, "Preço atual"),
+        oldPrice: parsePrice($("oldPrice").value, "Preço anterior"),
+        badge: $("badge").value.trim()
+      };
+    }
+
+    function setSaving(busy) {
+      state.saving = busy;
+      $("saveProduct").disabled = busy;
+      $("closeProduct").disabled = busy;
+      $("cancelProduct").disabled = busy;
+
+      // Evita alterações durante o envio.
+      for (const control of form.querySelectorAll("input")) {
+        control.disabled = busy;
+      }
+
+      if (!busy) {
+        $("imageFile").disabled = state.editingId !== null;
+        $("imageUrl").disabled = state.editingId === null;
+      }
+
+      $("saveProduct").textContent = busy
+        ? "Salvando..."
+        : state.editingId !== null
+          ? "Salvar alterações"
+          : "Cadastrar produto";
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (state.saving || !form.reportValidity()) return;
+
+      $("formError").hidden = true;
+
+      let data;
+      let options;
+      let path;
+      const editing = state.editingId !== null;
+
+      try {
+        data = collectProductData();
+
+        if (editing) {
+          const image = $("imageUrl").value.trim();
+
+          if (image && !safeImageUrl(image)) {
+            throw new Error("Informe um caminho ou uma URL HTTP/HTTPS válida.");
+          }
+
+          data.image = image;
+          path = `http://localhost:3000/api/produto/atualizar/${encodeURIComponent(state.editingId)}`;
+          options = {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(data)
+          };
+        } else {
+          const file = $("imageFile").files[0];
+          if (!file) throw new Error("Selecione a imagem do produto.");
+
+          if (file.type && !file.type.startsWith("image/")) {
+            throw new Error("O arquivo selecionado deve ser uma imagem.");
+          }
+
+          const payload = new FormData();
+
+          for (const [key, value] of Object.entries(data)) {
+            payload.append(key, value);
+          }
+
+          payload.append("image", file);
+
+          path = "http://localhost:3000/api/produto/cadastrar";
+          options = {
+            method: "POST",
+            body: payload
+          };
+
+          // Não definir Content-Type ao enviar FormData.
+        }
+      } catch (error) {
+        showLocalError("formError", error.message);
+        return;
+      }
+
+      setSaving(true);
+
+      try {
+        await request(path, options);
+
+        productDialog.close();
+        showNotice(
+          editing
+            ? "Produto atualizado com sucesso."
+            : "Produto cadastrado com sucesso."
+        );
+
+        const refreshed = await loadProducts();
+
+        if (!refreshed) {
+          showNotice(
+            "A operação foi concluída, mas não foi possível recarregar " +
+            'o catálogo. Clique em "Atualizar lista".',
+            true
+          );
+        }
+      } catch (error) {
+        showLocalError("formError", error.message);
+      } finally {
+        setSaving(false);
+      }
+    });
+
+    function openDeleteDialog(product) {
+      state.deletingId = product.id;
+      $("deleteProductName").textContent = product.name;
+      $("deleteError").hidden = true;
+      deleteDialog.showModal();
+
+      // Foco inicial na opção não destrutiva.
+      $("cancelDelete").focus();
+    }
+
+    function closeDeleteDialog() {
+      if (!state.deleting) deleteDialog.close();
+    }
+
+    function setDeleting(busy) {
+      state.deleting = busy;
+      $("confirmDelete").disabled = busy;
+      $("cancelDelete").disabled = busy;
+      $("closeDelete").disabled = busy;
+      $("confirmDelete").textContent = busy
+        ? "Excluindo..."
+        : "Excluir produto";
+    }
+
+    $("confirmDelete").addEventListener("click", async () => {
+      if (state.deleting || state.deletingId === null) return;
+
+      $("deleteError").hidden = true;
+      setDeleting(true);
+
+      try {
+        await request(
+          `http://localhost:3000/api/produto/apagar/${encodeURIComponent(state.deletingId)}`,
+          { method: "POST" }
+        );
+
+        deleteDialog.close();
+        state.deletingId = null;
+        showNotice("Produto removido com sucesso.");
+
+        const refreshed = await loadProducts();
+
+        if (!refreshed) {
+          showNotice(
+            "O produto foi removido, mas a lista não pôde ser recarregada. " +
+            'Clique em "Atualizar lista".',
+            true
+          );
+        }
+      } catch (error) {
+        showLocalError("deleteError", error.message);
+      } finally {
+        setDeleting(false);
+      }
+    });
+
+    $("imageFile").addEventListener("change", () => {
+      releasePreviewUrl();
+      const file = $("imageFile").files[0];
+
+      if (!file || (file.type && !file.type.startsWith("image/"))) {
+        renderPreview("");
+        return;
+      }
+
+      state.previewObjectUrl = URL.createObjectURL(file);
+      renderPreview(state.previewObjectUrl);
+    });
+
+    $("imageUrl").addEventListener("input", () => {
+      renderPreview(safeImageUrl($("imageUrl").value));
+    });
+
+    $("newProduct").addEventListener("click", () => openProductDialog());
+    $("closeProduct").addEventListener("click", closeProductDialog);
+    $("cancelProduct").addEventListener("click", closeProductDialog);
+    $("closeDelete").addEventListener("click", closeDeleteDialog);
+    $("cancelDelete").addEventListener("click", closeDeleteDialog);
+    $("search").addEventListener("input", renderProducts);
+    $("categoryFilter").addEventListener("change", renderProducts);
+
+    $("reload").addEventListener("click", async () => {
+      $("notification").hidden = true;
+      await loadProducts();
+    });
+
+    productDialog.addEventListener("cancel", (event) => {
+      if (state.saving) event.preventDefault();
+    });
+
+    deleteDialog.addEventListener("cancel", (event) => {
+      if (state.deleting) event.preventDefault();
+    });
+
+    productDialog.addEventListener("close", releasePreviewUrl);
+    window.addEventListener("beforeunload", releasePreviewUrl);
+
+    loadProducts();
+  </script>
+</body>
+</html>
+    </body>
+</html>
