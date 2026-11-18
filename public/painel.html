@@ -1,8 +1,7 @@
+<!--Aqui fica uma lista de produtos-->
 <!DOCTYPE html>
-<html>
-    <body>
-        <!--Aqui fica uma lista de produtos--><!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -27,7 +26,9 @@
       --erro-fundo: #fff1f1;
     }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
 
     body {
       margin: 0;
@@ -36,10 +37,24 @@
       font-family: "DM Sans", Arial, Helvetica, sans-serif;
     }
 
-    button, input, select { font: inherit; }
-    button { cursor: pointer; }
-    button:disabled { cursor: wait; opacity: .6; }
-    [hidden] { display: none !important; }
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    button:disabled {
+      cursor: wait;
+      opacity: .6;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
 
     :focus-visible {
       outline: 3px solid var(--verde-medio);
@@ -62,9 +77,7 @@
       height: 100vh;
       padding: 30px 20px;
       color: var(--branco);
-      background: linear-gradient(
-        160deg, var(--verde), var(--verde-escuro)
-      );
+      background: linear-gradient(160deg, var(--verde), var(--verde-escuro));
     }
 
     .brand {
@@ -87,7 +100,10 @@
       font-weight: 800;
     }
 
-    .brand strong { display: block; font-size: 1.05rem; }
+    .brand strong {
+      display: block;
+      font-size: 1.05rem;
+    }
 
     .brand small {
       display: block;
@@ -140,7 +156,9 @@
 
     /* Conteúdo */
 
-    .main { min-width: 0; }
+    .main {
+      min-width: 0;
+    }
 
     .topbar {
       display: flex;
@@ -153,8 +171,15 @@
       background: var(--branco);
     }
 
-    .breadcrumb { color: var(--texto-claro); font-size: .85rem; }
-    .breadcrumb span { color: var(--verde); font-weight: 700; }
+    .breadcrumb {
+      color: var(--texto-claro);
+      font-size: .85rem;
+    }
+
+    .breadcrumb span {
+      color: var(--verde);
+      font-weight: 700;
+    }
 
     .admin-tag {
       padding: 8px 12px;
@@ -217,11 +242,27 @@
       transition: background .2s, transform .2s;
     }
 
-    .btn:hover:not(:disabled) { transform: translateY(-1px); }
-    .btn-primary { background: var(--verde); color: white; }
-    .btn-primary:hover { background: var(--verde-medio); }
-    .btn-lime { background: var(--lima); color: var(--verde-escuro); }
-    .btn-lime:hover { background: #96cd56; }
+    .btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: var(--verde);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--verde-medio);
+    }
+
+    .btn-lime {
+      background: var(--lima);
+      color: var(--verde-escuro);
+    }
+
+    .btn-lime:hover {
+      background: #96cd56;
+    }
 
     .btn-secondary {
       border-color: var(--borda);
@@ -229,8 +270,14 @@
       color: var(--verde);
     }
 
-    .btn-secondary:hover { background: var(--verde-claro); }
-    .btn-danger { background: var(--erro); color: white; }
+    .btn-secondary:hover {
+      background: var(--verde-claro);
+    }
+
+    .btn-danger {
+      background: var(--erro);
+      color: white;
+    }
 
     .stats {
       display: grid;
@@ -262,8 +309,14 @@
       font-size: .8rem;
     }
 
-    .stat:first-child .stat-label { color: rgba(255,255,255,.8); }
-    .stat-value { font-size: 2rem; font-weight: 800; }
+    .stat:first-child .stat-label {
+      color: rgba(255, 255, 255, .8);
+    }
+
+    .stat-value {
+      font-size: 2rem;
+      font-weight: 800;
+    }
 
     .stat-note {
       display: block;
@@ -272,7 +325,9 @@
       font-size: .73rem;
     }
 
-    .stat:first-child .stat-note { color: rgba(255,255,255,.7); }
+    .stat:first-child .stat-note {
+      color: rgba(255, 255, 255, .7);
+    }
 
     /* Lista */
 
@@ -293,7 +348,11 @@
       border-bottom: 1px solid var(--borda);
     }
 
-    .panel-heading h2 { margin: 0; font-size: 1.08rem; }
+    .panel-heading h2 {
+      margin: 0;
+      font-size: 1.08rem;
+    }
+
     .panel-heading p {
       margin: 6px 0 0;
       color: var(--texto-claro);
@@ -328,10 +387,12 @@
 
     .control:focus {
       border-color: var(--verde-medio);
-      outline: 2px solid rgba(77,112,43,.15);
+      outline: 2px solid rgba(77, 112, 43, .15);
     }
 
-    .table-wrap { overflow-x: auto; }
+    .table-wrap {
+      overflow-x: auto;
+    }
 
     table {
       width: 100%;
@@ -357,8 +418,13 @@
       vertical-align: middle;
     }
 
-    tbody tr:last-child td { border-bottom: 0; }
-    tbody tr:hover { background: #fcfdfb; }
+    tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    tbody tr:hover {
+      background: #fcfdfb;
+    }
 
     .product-cell {
       display: flex;
@@ -367,7 +433,8 @@
       min-width: 220px;
     }
 
-    .thumbnail, .image-placeholder {
+    .thumbnail,
+    .image-placeholder {
       flex: 0 0 55px;
       width: 55px;
       height: 55px;
@@ -385,7 +452,11 @@
       text-align: center;
     }
 
-    .product-name { display: block; font-weight: 800; }
+    .product-name {
+      display: block;
+      font-weight: 800;
+    }
+
     .product-id {
       display: block;
       margin-top: 5px;
@@ -405,11 +476,25 @@
       font-weight: 700;
     }
 
-    .muted { color: var(--texto-claro); }
-    .price { color: var(--verde-escuro); font-weight: 800; white-space: nowrap; }
-    .old-price { color: var(--texto-claro); white-space: nowrap; }
+    .muted {
+      color: var(--texto-claro);
+    }
 
-    .row-actions { display: flex; gap: 7px; }
+    .price {
+      color: var(--verde-escuro);
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .old-price {
+      color: var(--texto-claro);
+      white-space: nowrap;
+    }
+
+    .row-actions {
+      display: flex;
+      gap: 7px;
+    }
 
     .action {
       min-height: 35px;
@@ -422,9 +507,18 @@
       font-weight: 700;
     }
 
-    .action:hover { background: var(--verde-claro); }
-    .action.delete { border-color: #f0d6d6; color: var(--erro); }
-    .action.delete:hover { background: var(--erro-fundo); }
+    .action:hover {
+      background: var(--verde-claro);
+    }
+
+    .action.delete {
+      border-color: #f0d6d6;
+      color: var(--erro);
+    }
+
+    .action.delete:hover {
+      background: var(--erro-fundo);
+    }
 
     .panel-footer {
       padding: 16px 24px;
@@ -439,8 +533,15 @@
       text-align: center;
     }
 
-    .state h3 { margin: 0 0 8px; color: var(--verde-escuro); }
-    .state p { margin: 0; line-height: 1.6; }
+    .state h3 {
+      margin: 0 0 8px;
+      color: var(--verde-escuro);
+    }
+
+    .state p {
+      margin: 0;
+      line-height: 1.6;
+    }
 
     .notice {
       margin-bottom: 20px;
@@ -514,7 +615,9 @@
       font-size: 1.4rem;
     }
 
-    .dialog-body { padding: 24px 28px; }
+    .dialog-body {
+      padding: 24px 28px;
+    }
 
     .form-grid {
       display: grid;
@@ -522,7 +625,9 @@
       gap: 18px;
     }
 
-    .full { grid-column: 1 / -1; }
+    .full {
+      grid-column: 1 / -1;
+    }
 
     .field label {
       display: block;
@@ -562,9 +667,21 @@
       font-size: .73rem;
     }
 
-    .preview img { width: 100%; height: 100%; object-fit: cover; }
-    .image-fields { flex: 1; min-width: 0; }
-    input[type="file"] { max-width: 100%; font-size: .78rem; }
+    .preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .image-fields {
+      flex: 1;
+      min-width: 0;
+    }
+
+    input[type="file"] {
+      max-width: 100%;
+      font-size: .78rem;
+    }
 
     .dialog-footer {
       display: flex;
@@ -575,7 +692,9 @@
       background: #fbfcf9;
     }
 
-    .delete-dialog { width: min(94vw, 460px); }
+    .delete-dialog {
+      width: min(94vw, 460px);
+    }
 
     .delete-description {
       margin: 0;
@@ -584,17 +703,33 @@
       overflow-wrap: anywhere;
     }
 
-    .delete-description strong { color: var(--texto); }
+    .delete-description strong {
+      color: var(--texto);
+    }
 
     @media (max-width: 1100px) {
-      .admin-layout { grid-template-columns: 200px minmax(0, 1fr); }
-      .content { padding: 28px 24px; }
-      .topbar { padding-inline: 24px; }
-      .sidebar { padding-inline: 15px; }
+      .admin-layout {
+        grid-template-columns: 200px minmax(0, 1fr);
+      }
+
+      .content {
+        padding: 28px 24px;
+      }
+
+      .topbar {
+        padding-inline: 24px;
+      }
+
+      .sidebar {
+        padding-inline: 15px;
+      }
     }
 
     @media (max-width: 800px) {
-      .admin-layout { display: block; }
+      .admin-layout {
+        display: block;
+      }
+
       .sidebar {
         position: static;
         flex-direction: row;
@@ -604,36 +739,123 @@
         height: auto;
         padding: 16px 20px;
       }
-      .brand { margin: 0; }
-      .nav-label, .sidebar-note { display: none; }
-      .nav-item { gap: 15px; padding: 10px 12px; }
-      .topbar { min-height: 62px; }
-      .stats { gap: 12px; }
-      .stat { padding: 18px; }
+
+      .brand {
+        margin: 0;
+      }
+
+      .nav-label,
+      .sidebar-note {
+        display: none;
+      }
+
+      .nav-item {
+        gap: 15px;
+        padding: 10px 12px;
+      }
+
+      .topbar {
+        min-height: 62px;
+      }
+
+      .stats {
+        gap: 12px;
+      }
+
+      .stat {
+        padding: 18px;
+      }
     }
 
     @media (max-width: 560px) {
-      .content { padding: 25px 15px; }
-      .topbar { padding-inline: 15px; }
-      .page-heading { align-items: stretch; flex-direction: column; }
-      .page-heading .btn { align-self: flex-start; }
-      .stats { grid-template-columns: 1fr; }
-      .stat { padding: 18px 22px; }
-      .stat-value { font-size: 1.7rem; }
-      .stat-label { margin-bottom: 8px; }
-      .toolbar { grid-template-columns: 1fr; padding: 18px; }
-      .panel-heading { padding: 20px 18px; }
-      .panel-heading .btn { padding-inline: 12px; }
-      .form-grid { grid-template-columns: 1fr; }
-      .full { grid-column: auto; }
-      .dialog-header, .dialog-body { padding: 22px 20px; }
-      .dialog-footer { padding: 18px 20px; }
-      .image-area { align-items: flex-start; flex-direction: column; }
-      .image-fields { width: 100%; }
-      .brand small { display: none; }
-      .brand strong { font-size: .9rem; }
-      .brand-symbol { width: 35px; height: 35px; }
-      .admin-tag { font-size: .65rem; }
+      .content {
+        padding: 25px 15px;
+      }
+
+      .topbar {
+        padding-inline: 15px;
+      }
+
+      .page-heading {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .page-heading .btn {
+        align-self: flex-start;
+      }
+
+      .stats {
+        grid-template-columns: 1fr;
+      }
+
+      .stat {
+        padding: 18px 22px;
+      }
+
+      .stat-value {
+        font-size: 1.7rem;
+      }
+
+      .stat-label {
+        margin-bottom: 8px;
+      }
+
+      .toolbar {
+        grid-template-columns: 1fr;
+        padding: 18px;
+      }
+
+      .panel-heading {
+        padding: 20px 18px;
+      }
+
+      .panel-heading .btn {
+        padding-inline: 12px;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .full {
+        grid-column: auto;
+      }
+
+      .dialog-header,
+      .dialog-body {
+        padding: 22px 20px;
+      }
+
+      .dialog-footer {
+        padding: 18px 20px;
+      }
+
+      .image-area {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .image-fields {
+        width: 100%;
+      }
+
+      .brand small {
+        display: none;
+      }
+
+      .brand strong {
+        font-size: .9rem;
+      }
+
+      .brand-symbol {
+        width: 35px;
+        height: 35px;
+      }
+
+      .admin-tag {
+        font-size: .65rem;
+      }
     }
   </style>
 </head>
@@ -686,8 +908,7 @@
           </button>
         </section>
 
-        <div id="notification" class="notice" role="status"
-             aria-live="polite" hidden></div>
+        <div id="notification" class="notice" role="status" aria-live="polite" hidden></div>
 
         <section class="stats" aria-label="Indicadores do catálogo">
           <article class="stat">
@@ -723,13 +944,8 @@
           <div class="toolbar">
             <div>
               <label class="control-label" for="search">Buscar produto</label>
-              <input
-                class="control"
-                id="search"
-                type="search"
-                placeholder="Nome, categoria ou ID..."
-                autocomplete="off"
-              >
+              <input class="control" id="search" type="search" placeholder="Nome, categoria ou ID..."
+                autocomplete="off">
             </div>
 
             <div>
@@ -777,8 +993,7 @@
           <h2 id="dialogTitle">Novo produto</h2>
           <p>Preencha os dados. Campos com * são obrigatórios.</p>
         </div>
-        <button class="close-button" id="closeProduct" type="button"
-                aria-label="Fechar formulário">×</button>
+        <button class="close-button" id="closeProduct" type="button" aria-label="Fechar formulário">×</button>
       </header>
 
       <div class="dialog-body">
@@ -787,41 +1002,35 @@
         <div class="form-grid">
           <div class="field full">
             <label for="name">Nome do produto *</label>
-            <input class="control" id="name" name="name"
-                   maxlength="255" required placeholder="Ex.: Tomate italiano">
+            <input class="control" id="name" name="name" maxlength="255" required placeholder="Ex.: Tomate italiano">
           </div>
 
           <div class="field">
             <label for="category">Código da categoria</label>
-            <input class="control" id="category" name="category"
-                   maxlength="255" placeholder="Ex.: legumes">
+            <input class="control" id="category" name="category" maxlength="255" placeholder="Ex.: legumes">
             <small>Identificador utilizado pela aplicação.</small>
           </div>
 
           <div class="field">
             <label for="categoryLabel">Nome da categoria</label>
-            <input class="control" id="categoryLabel" name="categoryLabel"
-                   maxlength="255" placeholder="Ex.: Legumes">
+            <input class="control" id="categoryLabel" name="categoryLabel" maxlength="255" placeholder="Ex.: Legumes">
             <small>Nome apresentado ao cliente.</small>
           </div>
 
           <div class="field">
             <label for="unit">Unidade</label>
-            <input class="control" id="unit" name="unit"
-                   maxlength="255" placeholder="Ex.: kg, unidade, maço">
+            <input class="control" id="unit" name="unit" maxlength="255" placeholder="Ex.: kg, unidade, maço">
           </div>
 
           <div class="field">
             <label for="badge">Selo</label>
-            <input class="control" id="badge" name="badge"
-                   maxlength="255" placeholder="Ex.: Orgânico, Oferta">
+            <input class="control" id="badge" name="badge" maxlength="255" placeholder="Ex.: Orgânico, Oferta">
           </div>
 
           <div class="field">
             <label for="price">Preço atual *</label>
-            <input class="control" id="price" name="price"
-                   type="text" inputmode="decimal" required
-                   placeholder="Ex.: 12,90" aria-describedby="priceHelp">
+            <input class="control" id="price" name="price" type="text" inputmode="decimal" required
+              placeholder="Ex.: 12,90" aria-describedby="priceHelp">
             <small id="priceHelp">
               Use vírgula ou ponto decimal, sem separador de milhares.
             </small>
@@ -829,31 +1038,26 @@
 
           <div class="field">
             <label for="oldPrice">Preço anterior *</label>
-            <input class="control" id="oldPrice" name="oldPrice"
-                   type="text" inputmode="decimal" required
-                   placeholder="Ex.: 15,90">
+            <input class="control" id="oldPrice" name="oldPrice" type="text" inputmode="decimal" required
+              placeholder="Ex.: 15,90">
             <small>Se não houver desconto, repita o preço atual.</small>
           </div>
 
           <div class="field full">
             <div class="image-area">
-              <div class="preview" id="imagePreview">Sem imagem</div>
+              <div class="preview" id="imagePreview">
+                <span>Sem imagem</span>
+              </div>
 
               <div class="image-fields">
                 <div id="uploadField">
                   <label for="imageFile">Imagem do produto *</label>
-                  <input id="imageFile" name="image" type="file"
-                         accept="image/*">
-                  <small>Selecione uma imagem para cadastrar o produto.</small>
-                </div>
 
-                <div id="imageUrlField" hidden>
-                  <label for="imageUrl">URL ou caminho da imagem</label>
-                  <input class="control" id="imageUrl" type="text"
-                         placeholder="/uploads/imagem.jpg">
-                  <small>
-                    A rota de atualização atual permite alterar o caminho,
-                    mas não recebe um novo arquivo.
+                  <input id="imageFile" name="image" type="file"
+                    accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+
+                  <small id="imageHelp">
+                    Selecione uma imagem para cadastrar o produto.
                   </small>
                 </div>
               </div>
@@ -874,15 +1078,13 @@
   </dialog>
 
   <!-- Confirmação de exclusão -->
-  <dialog class="delete-dialog" id="deleteDialog"
-          aria-labelledby="deleteTitle">
+  <dialog class="delete-dialog" id="deleteDialog" aria-labelledby="deleteTitle">
     <header class="dialog-header">
       <div>
         <h2 id="deleteTitle">Excluir produto?</h2>
         <p>Esta ação não pode ser desfeita.</p>
       </div>
-      <button class="close-button" id="closeDelete" type="button"
-              aria-label="Fechar confirmação">×</button>
+      <button class="close-button" id="closeDelete" type="button" aria-label="Fechar confirmação">×</button>
     </header>
 
     <div class="dialog-body">
@@ -903,657 +1105,7 @@
     </footer>
   </dialog>
 
-  <script>
-    "use strict";
-
-    /*
-     * Sem prefixo: front-end e API na mesma origem.
-     * Caso o router esteja montado em /api, use "/api".
-     * Para outra origem, use por exemplo "http://localhost:3000".
-     */
-    const API_BASE = "";
-
-    /*
-     * Origem utilizada para resolver /uploads/...
-     * Se o servidor de imagens for diferente, ajuste esta constante.
-     */
-    const IMAGE_BASE = window.location.origin;
-
-    const $ = (id) => document.getElementById(id);
-
-    const state = {
-      products: [],
-      editingId: null,
-      deletingId: null,
-      saving: false,
-      deleting: false,
-      loading: false,
-      loadError: false,
-      previewObjectUrl: null
-    };
-
-    const money = new Intl.NumberFormat("pt-BR", {
-      style: "currency",
-      currency: "BRL"
-    });
-
-    const productDialog = $("productDialog");
-    const deleteDialog = $("deleteDialog");
-    const form = $("productForm");
-
-    function endpoint(path) {
-      return API_BASE.replace(/\/$/, "") + path;
-    }
-
-    async function request(path, options = {}) {
-      const response = await fetch(endpoint(path), options);
-      const text = await response.text();
-
-      let data = null;
-
-      if (text) {
-        try {
-          data = JSON.parse(text);
-        } catch {
-          if (response.ok) {
-            throw new Error("A API retornou uma resposta que não é JSON.");
-          }
-        }
-      }
-
-      if (!response.ok) {
-        const message =
-          data?.error ||
-          data?.mensagem ||
-          data?.erro ||
-          `Não foi possível concluir a operação (HTTP ${response.status}).`;
-
-        throw new Error(String(message));
-      }
-
-      return data;
-    }
-
-    function showNotice(message, error = false) {
-      const box = $("notification");
-      box.textContent = message;
-      box.classList.toggle("error", error);
-      box.hidden = false;
-    }
-
-    function showLocalError(id, message) {
-      $(id).textContent = message;
-      $(id).hidden = false;
-    }
-
-    function categoryKey(product) {
-      const code = String(product.category ?? "").trim();
-      const label = String(product.categoryLabel ?? "").trim();
-
-      // Prefixos evitam colisão entre código e rótulo.
-      return code ? `code:${code}` : label ? `label:${label}` : "";
-    }
-
-    function categoryName(product) {
-      return String(product.categoryLabel || product.category || "Sem categoria");
-    }
-
-    function getCategories() {
-      const categories = new Map();
-
-      for (const product of state.products) {
-        const key = categoryKey(product);
-        if (key && !categories.has(key)) {
-          categories.set(key, categoryName(product));
-        }
-      }
-
-      return categories;
-    }
-
-    function updateStats() {
-      $("totalProducts").textContent = state.products.length;
-      $("navCount").textContent = state.products.length;
-      $("totalCategories").textContent = getCategories().size;
-      $("discountProducts").textContent = state.products.filter(
-        (product) => Number(product.oldPrice) > Number(product.price)
-      ).length;
-    }
-
-    function updateCategoryFilter() {
-      const select = $("categoryFilter");
-      const previous = select.value;
-
-      select.replaceChildren(new Option("Todas as categorias", ""));
-
-      const categories = [...getCategories()].sort(
-        (a, b) => a[1].localeCompare(b[1], "pt-BR")
-      );
-
-      for (const [key, label] of categories) {
-        select.add(new Option(label, key));
-      }
-
-      if (categories.some(([key]) => key === previous)) {
-        select.value = previous;
-      }
-    }
-
-    function normalizeSearch(value) {
-      return String(value ?? "")
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .toLowerCase();
-    }
-
-    function getFilteredProducts() {
-      const term = normalizeSearch($("search").value.trim());
-      const category = $("categoryFilter").value;
-
-      return state.products.filter((product) => {
-        const searchable = normalizeSearch([
-          product.id,
-          product.name,
-          product.category,
-          product.categoryLabel
-        ].join(" "));
-
-        return (!term || searchable.includes(term)) &&
-          (!category || categoryKey(product) === category);
-      });
-    }
-
-    function safeImageUrl(value) {
-      if (!String(value ?? "").trim()) return "";
-
-      try {
-        const url = new URL(String(value).trim(), IMAGE_BASE);
-        return ["http:", "https:"].includes(url.protocol) ? url.href : "";
-      } catch {
-        return "";
-      }
-    }
-
-    function createPlaceholder() {
-      const placeholder = document.createElement("span");
-      placeholder.className = "image-placeholder";
-      placeholder.textContent = "Sem imagem";
-      placeholder.setAttribute("aria-hidden", "true");
-      return placeholder;
-    }
-
-    function createThumbnail(product) {
-      const url = safeImageUrl(product.image);
-      if (!url) return createPlaceholder();
-
-      const image = document.createElement("img");
-      image.className = "thumbnail";
-      image.src = url;
-      image.alt = "";
-      image.loading = "lazy";
-      image.addEventListener("error", () => {
-        image.replaceWith(createPlaceholder());
-      }, { once: true });
-
-      return image;
-    }
-
-    function appendCell(row, value, className = "") {
-      const cell = document.createElement("td");
-      cell.textContent = String(value ?? "");
-      if (className) cell.className = className;
-      row.append(cell);
-      return cell;
-    }
-
-    function formatMoney(value) {
-      if (value === null || value === undefined || value === "") return "—";
-      const number = Number(value);
-      return Number.isFinite(number) ? money.format(number) : "—";
-    }
-
-    function renderProducts() {
-      const body = $("productsBody");
-      const listState = $("listState");
-
-      body.replaceChildren();
-
-      if (state.loading || state.loadError) {
-        $("tableWrap").hidden = true;
-        listState.hidden = false;
-        listState.textContent = state.loading
-          ? "Carregando produtos..."
-          : "Não foi possível carregar o catálogo. Tente atualizar a lista.";
-        $("listCount").textContent = state.loading
-          ? "Carregamento em andamento."
-          : "Catálogo indisponível.";
-        return;
-      }
-
-      const products = getFilteredProducts();
-
-      $("tableWrap").hidden = products.length === 0;
-      listState.hidden = products.length > 0;
-
-      if (!products.length) {
-        const heading = document.createElement("h3");
-        heading.textContent = state.products.length
-          ? "Nenhum resultado encontrado"
-          : "Seu catálogo ainda está vazio";
-
-        const description = document.createElement("p");
-        description.textContent = state.products.length
-          ? "Ajuste a busca ou o filtro de categoria."
-          : 'Clique em "Novo produto" para cadastrar o primeiro item.';
-
-        listState.replaceChildren(heading, description);
-      }
-
-      const fragment = document.createDocumentFragment();
-
-      for (const product of products) {
-        const row = document.createElement("tr");
-
-        const productCell = document.createElement("td");
-        const productInfo = document.createElement("div");
-        productInfo.className = "product-cell";
-
-        const text = document.createElement("div");
-        const name = document.createElement("span");
-        name.className = "product-name";
-        name.textContent = product.name || "Produto sem nome";
-
-        const id = document.createElement("span");
-        id.className = "product-id";
-        id.textContent = `ID #${product.id}`;
-
-        text.append(name, id);
-        productInfo.append(createThumbnail(product), text);
-        productCell.append(productInfo);
-        row.append(productCell);
-
-        const categoryCell = document.createElement("td");
-        const category = document.createElement("span");
-        category.className = "category-pill";
-        category.textContent = categoryName(product);
-        categoryCell.append(category);
-        row.append(categoryCell);
-
-        appendCell(row, product.unit || "—", "muted");
-        appendCell(row, formatMoney(product.price), "price");
-        appendCell(row, formatMoney(product.oldPrice), "old-price");
-        appendCell(row, product.badge || "—", "muted");
-
-        const actionsCell = document.createElement("td");
-        const actions = document.createElement("div");
-        actions.className = "row-actions";
-
-        const edit = document.createElement("button");
-        edit.type = "button";
-        edit.className = "action";
-        edit.textContent = "Editar";
-        edit.setAttribute("aria-label", `Editar ${product.name}`);
-        edit.addEventListener("click", () => openProductDialog(product));
-
-        const remove = document.createElement("button");
-        remove.type = "button";
-        remove.className = "action delete";
-        remove.textContent = "Excluir";
-        remove.setAttribute("aria-label", `Excluir ${product.name}`);
-        remove.addEventListener("click", () => openDeleteDialog(product));
-
-        actions.append(edit, remove);
-        actionsCell.append(actions);
-        row.append(actionsCell);
-        fragment.append(row);
-      }
-
-      body.append(fragment);
-      $("listCount").textContent =
-        `Exibindo ${products.length} de ${state.products.length} produto(s).`;
-    }
-
-    async function loadProducts() {
-      if (state.loading) return false;
-
-      state.loading = true;
-      state.loadError = false;
-      $("reload").disabled = true;
-      $("catalogo").setAttribute("aria-busy", "true");
-      renderProducts();
-
-      try {
-        const products = await request("localhost:3000/api/produto/listar");
-
-        if (!Array.isArray(products)) {
-          throw new Error("Formato inesperado: a listagem deve retornar um array.");
-        }
-
-        state.products = products;
-        updateStats();
-        updateCategoryFilter();
-        return true;
-      } catch (error) {
-        state.loadError = true;
-        showNotice(`Erro ao carregar os produtos: ${error.message}`, true);
-        return false;
-      } finally {
-        state.loading = false;
-        $("reload").disabled = false;
-        $("catalogo").setAttribute("aria-busy", "false");
-        renderProducts();
-      }
-    }
-
-    function releasePreviewUrl() {
-      if (state.previewObjectUrl) {
-        URL.revokeObjectURL(state.previewObjectUrl);
-        state.previewObjectUrl = null;
-      }
-    }
-
-    function renderPreview(url) {
-      const preview = $("imagePreview");
-      preview.replaceChildren();
-
-      if (!url) {
-        preview.textContent = "Sem imagem";
-        return;
-      }
-
-      const image = document.createElement("img");
-      image.src = url;
-      image.alt = "Prévia da imagem do produto";
-      image.addEventListener("error", () => {
-        preview.textContent = "Imagem indisponível";
-      }, { once: true });
-
-      preview.append(image);
-    }
-
-    function decimalInput(value) {
-      if (value === null || value === undefined || value === "") return "";
-      const number = Number(value);
-      return Number.isFinite(number)
-        ? number.toFixed(2).replace(".", ",")
-        : String(value);
-    }
-
-    function openProductDialog(product = null) {
-      if (state.saving) return;
-
-      form.reset();
-      releasePreviewUrl();
-      $("formError").hidden = true;
-      state.editingId = product ? product.id : null;
-
-      for (const id of ["name", "category", "categoryLabel", "unit", "badge"]) {
-        $(id).value = product?.[id] ?? "";
-      }
-
-      $("price").value = product ? decimalInput(product.price) : "";
-      $("oldPrice").value = product ? decimalInput(product.oldPrice) : "";
-      $("imageUrl").value = product?.image ?? "";
-
-      $("uploadField").hidden = Boolean(product);
-      $("imageUrlField").hidden = !product;
-      $("imageFile").required = !product;
-      $("imageFile").disabled = Boolean(product);
-      $("imageUrl").disabled = !product;
-
-      $("dialogTitle").textContent = product ? "Editar produto" : "Novo produto";
-      $("saveProduct").textContent = product
-        ? "Salvar alterações"
-        : "Cadastrar produto";
-
-      renderPreview(product ? safeImageUrl(product.image) : "");
-      productDialog.showModal();
-    }
-
-    function closeProductDialog() {
-      if (!state.saving) productDialog.close();
-    }
-
-    /*
-     * DECIMAL(10,2): até 8 dígitos inteiros e 2 decimais.
-     * Esta interface aceita preços não negativos.
-     */
-    function parsePrice(value, label) {
-      const normalized = String(value).trim().replace(",", ".");
-
-      if (!/^\d{1,8}(?:\.\d{1,2})?$/.test(normalized)) {
-        throw new Error(
-          `${label}: informe um valor entre 0 e 99999999,99, ` +
-          "com até duas casas decimais e sem separadores de milhares."
-        );
-      }
-
-      return Number(normalized).toFixed(2);
-    }
-
-    function collectProductData() {
-      const name = $("name").value.trim();
-      if (!name) throw new Error("Informe o nome do produto.");
-
-      return {
-        name,
-        category: $("category").value.trim(),
-        categoryLabel: $("categoryLabel").value.trim(),
-        unit: $("unit").value.trim(),
-        price: parsePrice($("price").value, "Preço atual"),
-        oldPrice: parsePrice($("oldPrice").value, "Preço anterior"),
-        badge: $("badge").value.trim()
-      };
-    }
-
-    function setSaving(busy) {
-      state.saving = busy;
-      $("saveProduct").disabled = busy;
-      $("closeProduct").disabled = busy;
-      $("cancelProduct").disabled = busy;
-
-      // Evita alterações durante o envio.
-      for (const control of form.querySelectorAll("input")) {
-        control.disabled = busy;
-      }
-
-      if (!busy) {
-        $("imageFile").disabled = state.editingId !== null;
-        $("imageUrl").disabled = state.editingId === null;
-      }
-
-      $("saveProduct").textContent = busy
-        ? "Salvando..."
-        : state.editingId !== null
-          ? "Salvar alterações"
-          : "Cadastrar produto";
-    }
-
-    form.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      if (state.saving || !form.reportValidity()) return;
-
-      $("formError").hidden = true;
-
-      let data;
-      let options;
-      let path;
-      const editing = state.editingId !== null;
-
-      try {
-        data = collectProductData();
-
-        if (editing) {
-          const image = $("imageUrl").value.trim();
-
-          if (image && !safeImageUrl(image)) {
-            throw new Error("Informe um caminho ou uma URL HTTP/HTTPS válida.");
-          }
-
-          data.image = image;
-          path = `http://localhost:3000/api/produto/atualizar/${encodeURIComponent(state.editingId)}`;
-          options = {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(data)
-          };
-        } else {
-          const file = $("imageFile").files[0];
-          if (!file) throw new Error("Selecione a imagem do produto.");
-
-          if (file.type && !file.type.startsWith("image/")) {
-            throw new Error("O arquivo selecionado deve ser uma imagem.");
-          }
-
-          const payload = new FormData();
-
-          for (const [key, value] of Object.entries(data)) {
-            payload.append(key, value);
-          }
-
-          payload.append("image", file);
-
-          path = "http://localhost:3000/api/produto/cadastrar";
-          options = {
-            method: "POST",
-            body: payload
-          };
-
-          // Não definir Content-Type ao enviar FormData.
-        }
-      } catch (error) {
-        showLocalError("formError", error.message);
-        return;
-      }
-
-      setSaving(true);
-
-      try {
-        await request(path, options);
-
-        productDialog.close();
-        showNotice(
-          editing
-            ? "Produto atualizado com sucesso."
-            : "Produto cadastrado com sucesso."
-        );
-
-        const refreshed = await loadProducts();
-
-        if (!refreshed) {
-          showNotice(
-            "A operação foi concluída, mas não foi possível recarregar " +
-            'o catálogo. Clique em "Atualizar lista".',
-            true
-          );
-        }
-      } catch (error) {
-        showLocalError("formError", error.message);
-      } finally {
-        setSaving(false);
-      }
-    });
-
-    function openDeleteDialog(product) {
-      state.deletingId = product.id;
-      $("deleteProductName").textContent = product.name;
-      $("deleteError").hidden = true;
-      deleteDialog.showModal();
-
-      // Foco inicial na opção não destrutiva.
-      $("cancelDelete").focus();
-    }
-
-    function closeDeleteDialog() {
-      if (!state.deleting) deleteDialog.close();
-    }
-
-    function setDeleting(busy) {
-      state.deleting = busy;
-      $("confirmDelete").disabled = busy;
-      $("cancelDelete").disabled = busy;
-      $("closeDelete").disabled = busy;
-      $("confirmDelete").textContent = busy
-        ? "Excluindo..."
-        : "Excluir produto";
-    }
-
-    $("confirmDelete").addEventListener("click", async () => {
-      if (state.deleting || state.deletingId === null) return;
-
-      $("deleteError").hidden = true;
-      setDeleting(true);
-
-      try {
-        await request(
-          `http://localhost:3000/api/produto/apagar/${encodeURIComponent(state.deletingId)}`,
-          { method: "POST" }
-        );
-
-        deleteDialog.close();
-        state.deletingId = null;
-        showNotice("Produto removido com sucesso.");
-
-        const refreshed = await loadProducts();
-
-        if (!refreshed) {
-          showNotice(
-            "O produto foi removido, mas a lista não pôde ser recarregada. " +
-            'Clique em "Atualizar lista".',
-            true
-          );
-        }
-      } catch (error) {
-        showLocalError("deleteError", error.message);
-      } finally {
-        setDeleting(false);
-      }
-    });
-
-    $("imageFile").addEventListener("change", () => {
-      releasePreviewUrl();
-      const file = $("imageFile").files[0];
-
-      if (!file || (file.type && !file.type.startsWith("image/"))) {
-        renderPreview("");
-        return;
-      }
-
-      state.previewObjectUrl = URL.createObjectURL(file);
-      renderPreview(state.previewObjectUrl);
-    });
-
-    $("imageUrl").addEventListener("input", () => {
-      renderPreview(safeImageUrl($("imageUrl").value));
-    });
-
-    $("newProduct").addEventListener("click", () => openProductDialog());
-    $("closeProduct").addEventListener("click", closeProductDialog);
-    $("cancelProduct").addEventListener("click", closeProductDialog);
-    $("closeDelete").addEventListener("click", closeDeleteDialog);
-    $("cancelDelete").addEventListener("click", closeDeleteDialog);
-    $("search").addEventListener("input", renderProducts);
-    $("categoryFilter").addEventListener("change", renderProducts);
-
-    $("reload").addEventListener("click", async () => {
-      $("notification").hidden = true;
-      await loadProducts();
-    });
-
-    productDialog.addEventListener("cancel", (event) => {
-      if (state.saving) event.preventDefault();
-    });
-
-    deleteDialog.addEventListener("cancel", (event) => {
-      if (state.deleting) event.preventDefault();
-    });
-
-    productDialog.addEventListener("close", releasePreviewUrl);
-    window.addEventListener("beforeunload", releasePreviewUrl);
-
-    loadProducts();
-  </script>
+  <script src="painel.js" defer></script>
 </body>
-</html>
-    </body>
+
 </html>

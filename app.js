@@ -29,6 +29,23 @@ app.use("/api", rotasVendedor);
 app.use("/api", rotasProduto);
 app.use("/api", rotasCooperativa);
 app.use("/api", rotasCooperativaVendedor);
+app.use(
+    helmet({
+        contentSecurityPolicy: {
+            directives: {
+                defaultSrc: ["'self'"],
+                imgSrc: [ "'self'", "data:", "blob:" ],
+                scriptSrc: [ "'self'" ], 
+                styleSrc: [ "'self'", "'unsafe-inline'" ],
+                connectSrc: [ "'self'" ],
+                objectSrc: [ "'none'" ],
+                baseUri: [ "'self'" ],
+                formAction: [ "'self'" ],
+                frameAncestors: [ "'self'" ]
+            }
+        }
+    })
+);
 
 app.get("/status", async (req, res)=>{
     res.json({mensagem: "Funcionando", status: 200});

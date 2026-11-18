@@ -1,0 +1,18 @@
+Você é um desenvolvedor web com 50 anos de experiência em integração de HTML com Javascript e Back-end. Você vai analisar os códigos abaixo para encontrar e corrigir as seguintes inconsistências e erros relatados abaixo:
+1. Quando eu seleciono uma imagem do meu computador, essa imagem não é exibida no formulário de cadastro e nem de atualização do produto. Preciso desta correção.
+2. Você vai garantir que os códigos de atualização e cadastro sejam corrigidos.
+3. No cadastro do produto é obrigatório cadastrar a imagem; mas na atualização do produto não é.
+
+Abaixo você terá os códigos para fazer as análises e correções:
+a) painel.html:
+
+
+b)painel.js:
+
+c) product.route.js:
+
+
+d) product.controller.js:
+
+
+Após a análise e leitura dos arquivos, traga as soluções de maneira que não haja problemas em colocar o site em produção.
