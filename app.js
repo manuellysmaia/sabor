@@ -35,10 +35,10 @@ app.use(
             directives: {
                 defaultSrc: ["'self'"],
                 imgSrc: [ "'self'", "data:", "blob:" ],
-                scriptSrc: [ "'self'" ], 
-                styleSrc: [ "'self'", "'unsafe-inline'" ],
-                connectSrc: [ "'self'" ],
-                objectSrc: [ "'none'" ],
+                //scriptSrc: [ "'self'" ], 
+                //styleSrc: [ "'self'", "'unsafe-inline'" ],
+                //connectSrc: [ "'self'" ],
+                //objectSrc: [ "'none'" ],
                 baseUri: [ "'self'" ],
                 formAction: [ "'self'" ],
                 frameAncestors: [ "'self'" ]
