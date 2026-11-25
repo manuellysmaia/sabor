@@ -1,4 +1,9 @@
-# Título
+# Sabor
+Projeto Integrador para cadastro, atualização, busca e remoção de produtos.
+
+> Versão do Node: 24.21.0
+
+
 ## Subtítulo (título 2)
 ### Subtítulo (título 3)
 #### Subtítulo (título 4)
