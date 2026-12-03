@@ -38,32 +38,57 @@ const VendedorController = {
      * @param {*} req 
      * @param {*} res 
      */
-   async cadastrar(req, res) {
-        if (!req.file) {
-            return res.status(400).json({ error: "Imagem não enviada" });
-        }
-        try {
-            const { nome_vendedor, telefone_vendedor, email_vendedor, senha_vendedor, localidade_vendedor} = req.body;
-            const image_vendedor = req.file;
 
+    async cadastrar(req, res) {
+        try {
+
+            // Verifica se a imagem foi enviada
+            if (!req.file) {
+                return res.status(400).json({
+                    mensagem: "Imagem não enviada"
+                });
+            }
+
+            // Captura os dados recebidos pelo formulário
+            const {
+                nome_vendedor,
+                telefone_vendedor,
+                email_vendedor,
+                senha_vendedor,
+                localidade_vendedor
+            } = req.body;
+
+            const imagem_vendedor = req.file;
+
+            // Organiza os dados para inserir no banco
             const dados = {
-                image: `/uploads/${image.filename}`,
-                nome_vendedor: nome_vendedor,
-                telefone_vendedor: telefone_vendedor,
-                email_vendedor: email_vendedor,
-                senha_vendedor: senha_vendedor,
-                localidade_vendedor: localidade_vendedor
+                imagem_vendedor: `/uploads/${imagem_vendedor.filename}`,
+                nome_vendedor,
+                telefone_vendedor,
+                email_vendedor,
+                senha_vendedor,
+                localidade_vendedor
             };
 
-            const [id] = await db('vendedores').insert(dados);
-            res.status(201).json({ mensagem: "vendedor cadastrado", id });
+            // Insere os dados na tabela vendedores
+            const [id] = await db("vendedores").insert(dados);
+
+            return res.status(201).json({
+                mensagem: "Vendedor cadastrado com sucesso!",
+                id
+            });
+
         } catch (error) {
-            res.status(500).json({
-                mensagem: "erro ao cadastrar vendedor",
+
+            console.error("Erro ao cadastrar vendedor:", error);
+
+            return res.status(500).json({
+                mensagem: "Erro ao cadastrar vendedor",
                 erro: error.message
-            })
+            });
         }
     },
+
     /**
      * Função para listar os vendedores cadastrados
      * @param {*} req 
