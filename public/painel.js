@@ -1,451 +1,666 @@
-"use strict";
 
-const API_BASE = "http://localhost:3000/api/";
-const UPLOAD_BASE = "http://localhost:3000";
+// Mesma origem do backend: mantenha vazio.
+// Outra origem: por exemplo, "https://api.exemplo.com".
+const SERVER_ORIGIN = "";
+const API_BASE = `${SERVER_ORIGIN}/api/`;
 
-const $ = (selector) => document.querySelector(selector);
+const $ = (id) => document.getElementById(id);
 
-const elements = {
-  notification: $("#notification"),
-  totalProducts: $("#totalProducts"),
-  totalCategories: $("#totalCategories"),
-  discountProducts: $("#discountProducts"),
-  navCount: $("#navCount"),
-  search: $("#search"),
-  categoryFilter: $("#categoryFilter"),
-  listState: $("#listState"),
-  tableWrap: $("#tableWrap"),
-  productsBody: $("#productsBody"),
-  listCount: $("#listCount"),
-  productDialog: $("#productDialog"),
-  productForm: $("#productForm"),
-  dialogTitle: $("#dialogTitle"),
-  formError: $("#formError"),
-  imageFile: $("#imageFile"),
-  imagePreview: $("#imagePreview"),
-  saveProduct: $("#saveProduct"),
-  deleteDialog: $("#deleteDialog"),
-  deleteProductName: $("#deleteProductName"),
-  deleteError: $("#deleteError"),
-  confirmDelete: $("#confirmDelete")
-};
+const money = new Intl.NumberFormat("pt-BR", {
+  style: "currency",
+  currency: "BRL"
+});
+
+const placeholderSvg = `
+      <svg xmlns="http://www.w3.org/2000/svg"
+           width="120" height="120" viewBox="0 0 120 120">
+        <rect width="120" height="120" rx="16" fill="#edf5e8"/>
+        <path d="M32 82V38h56v44H32Z"
+              fill="none" stroke="#4d702b" stroke-width="4"/>
+        <circle cx="48" cy="51" r="6" fill="#a8df65"/>
+        <path d="m35 77 18-18 12 12 9-9 11 15"
+              fill="none" stroke="#4d702b" stroke-width="4"/>
+      </svg>
+    `;
+
+const PLACEHOLDER =
+  "data:image/svg+xml;charset=UTF-8," +
+  encodeURIComponent(placeholderSvg);
 
 let products = [];
 let editingId = null;
 let deletingId = null;
-let previewObjectUrl = null;
+let currentImage = "";
+let objectUrl = null;
+let loading = false;
+let saving = false;
+let deleting = false;
+let listError = "";
 
+function showNotice(message, error = false) {
+  $("notice").textContent = message;
+  $("notice").classList.toggle("error", error);
+  $("notice").hidden = false;
+}
 
+function showError(id, message) {
+  $(id).textContent = message;
+  $(id).hidden = false;
+}
 
-function escapeHtml(value) {
-  return String(value ?? "").replace(/[&<>"']/g, (char) => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  })[char]);
+function normalizeText(value) {
+  return String(value ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+}
+
+function categoryKey(product) {
+  return String(product.category || product.categoryLabel || "");
+}
+
+function categoryLabel(product) {
+  return String(
+    product.categoryLabel || product.category || "Sem categoria"
+  );
 }
 
 function imageUrl(path) {
-  if (!path) return "";
-  if (/^https?:\/\//i.test(path)) return path;
-  return `${UPLOAD_BASE}${path.startsWith("/") ? "" : "/"}${path}`;
-}
+  if (!path) return PLACEHOLDER;
 
-function showNotice(message, isError = false) {
-  elements.notification.textContent = message;
-  elements.notification.classList.toggle("error", isError);
-  elements.notification.hidden = false;
-}
+  try {
+    const url = new URL(
+      String(path),
+      SERVER_ORIGIN || window.location.origin
+    );
 
-function showFormError(message) {
-  elements.formError.textContent = message;
-  elements.formError.hidden = false;
-}
-
-function clearFormError() {
-  elements.formError.textContent = "";
-  elements.formError.hidden = true;
-}
-
-async function request(url, options = {}) {
-  const response = await fetch(url, options);
-  const contentType = response.headers.get("content-type") || "";
-  const data = contentType.includes("application/json")
-    ? await response.json()
-    : await response.text();
-
-  if (!response.ok) {
-    const message = data?.error || data?.erro || data?.mensagem || `Erro HTTP ${response.status}`;
-    throw new Error(message);
+    return ["http:", "https:"].includes(url.protocol)
+      ? url.href
+      : PLACEHOLDER;
+  } catch {
+    return PLACEHOLDER;
   }
-  return data;
-}
-
-function parsePrice(value) {
-  const number = Number(String(value ?? "").replace(",", "."));
-  return Number.isFinite(number) ? number : 0;
 }
 
 function formatPrice(value) {
+  if (value === null || value === undefined || value === "") {
+    return "—";
+  }
+
   const number = Number(value);
-  if (!Number.isFinite(number)) return "—";
-  return new Intl.NumberFormat("pt-BR", {
-    style: "currency",
-    currency: "BRL"
-  }).format(number);
+  return Number.isFinite(number) ? money.format(number) : "—";
 }
 
-function updateStats(items) {
-  const categories = new Set(items.map((p) => p.category).filter(Boolean));
-  const discounts = items.filter((p) => parsePrice(p.price) < parsePrice(p.oldPrice)).length;
+function editablePrice(value) {
+  if (value === null || value === undefined || value === "") {
+    return "";
+  }
 
-  elements.totalProducts.textContent = items.length;
-  elements.totalCategories.textContent = categories.size;
-  elements.discountProducts.textContent = discounts;
-  elements.navCount.textContent = items.length;
+  const number = Number(value);
+
+  return Number.isFinite(number)
+    ? number.toFixed(2).replace(".", ",")
+    : "";
 }
 
-function updateCategoryFilter(items) {
-  const selected = elements.categoryFilter.value;
-  const categories = [...new Set(items.map((p) => p.category).filter(Boolean))]
-    .sort((a, b) => String(a).localeCompare(String(b), "pt-BR"));
+function parsePrice(value, label) {
+  const text = String(value).trim();
 
-  elements.categoryFilter.innerHTML =
-    '<option value="">Todas as categorias</option>' +
-    categories.map((category) =>
-      `<option value="${escapeHtml(category)}">${escapeHtml(category)}</option>`
-    ).join("");
+  if (!/^\d{1,8}([.,]\d{1,2})?$/.test(text)) {
+    throw new Error(
+      `${label}: informe um valor de 0 a 99999999,99, ` +
+      "com até duas casas decimais e sem separador de milhar."
+    );
+  }
 
-  if (categories.includes(selected)) elements.categoryFilter.value = selected;
+  const number = Number(text.replace(",", "."));
+
+  if (!Number.isFinite(number) || number < 0 || number > 99999999.99) {
+    throw new Error(`${label}: valor fora do limite permitido.`);
+  }
+
+  return number.toFixed(2);
+}
+
+async function request(path, options = {}) {
+  const response = await fetch(`${API_BASE}${path}`, {
+    credentials: "same-origin",
+    ...options,
+    headers: {
+      Accept: "application/json",
+      ...(options.headers || {})
+    }
+  });
+
+  const text = await response.text();
+  let data = null;
+
+  if (text) {
+    try {
+      data = JSON.parse(text);
+    } catch {
+      if (response.ok) {
+        throw new Error("O servidor retornou uma resposta que não é JSON.");
+      }
+    }
+  }
+
+  if (!response.ok) {
+    throw new Error(
+      data?.error ||
+      data?.mensagem ||
+      `Erro HTTP ${response.status}`
+    );
+  }
+
+  return data;
+}
+
+function updateStats() {
+  $("totalProducts").textContent = products.length;
+  $("navCount").textContent = products.length;
+
+  $("totalCategories").textContent = new Set(
+    products.map(categoryKey).filter(Boolean)
+  ).size;
+
+  $("totalDiscounts").textContent = products.filter((product) => {
+    const price = Number(product.price);
+    const oldPrice = Number(product.oldPrice);
+
+    return Number.isFinite(price) &&
+      Number.isFinite(oldPrice) &&
+      oldPrice > price;
+  }).length;
+}
+
+function updateCategoryFilter() {
+  const selected = $("categoryFilter").value;
+  const categories = new Map();
+
+  products.forEach((product) => {
+    const key = categoryKey(product);
+    if (key) categories.set(key, categoryLabel(product));
+  });
+
+  $("categoryFilter").replaceChildren(
+    new Option("Todas as categorias", "")
+  );
+
+  [...categories.entries()]
+    .sort((a, b) => a[1].localeCompare(b[1], "pt-BR"))
+    .forEach(([value, label]) => {
+      $("categoryFilter").add(new Option(label, value));
+    });
+
+  if (categories.has(selected)) {
+    $("categoryFilter").value = selected;
+  }
+}
+
+function textCell(value, className = "") {
+  const td = document.createElement("td");
+  td.textContent = value;
+  td.className = className;
+  return td;
+}
+
+function pillCell(value) {
+  const td = document.createElement("td");
+
+  if (!value) {
+    td.textContent = "—";
+    return td;
+  }
+
+  const span = document.createElement("span");
+  span.className = "pill";
+  span.textContent = value;
+  span.title = value;
+  td.append(span);
+
+  return td;
+}
+
+function createRow(product) {
+  const row = document.createElement("tr");
+  const productCell = document.createElement("td");
+  const container = document.createElement("div");
+  container.className = "product-cell";
+
+  const image = document.createElement("img");
+  image.className = "thumb";
+  image.alt = "";
+  image.loading = "lazy";
+  image.src = imageUrl(product.image);
+
+  image.addEventListener("error", () => {
+    image.src = PLACEHOLDER;
+  }, { once: true });
+
+  const description = document.createElement("div");
+  const name = document.createElement("span");
+  name.className = "product-name";
+  name.textContent = product.name || "Produto sem nome";
+  name.title = product.name || "";
+
+  const id = document.createElement("span");
+  id.className = "product-meta";
+  id.textContent = `ID #${product.id}`;
+
+  description.append(name, id);
+  container.append(image, description);
+  productCell.append(container);
+
+  const actionsCell = document.createElement("td");
+  const actions = document.createElement("div");
+  actions.className = "actions";
+
+  const editButton = document.createElement("button");
+  editButton.type = "button";
+  editButton.className = "action-btn";
+  editButton.textContent = "Editar";
+  editButton.setAttribute("aria-label", `Editar ${product.name}`);
+  editButton.addEventListener("click", () => openProduct(product));
+
+  const deleteButton = document.createElement("button");
+  deleteButton.type = "button";
+  deleteButton.className = "action-btn delete";
+  deleteButton.textContent = "Remover";
+  deleteButton.setAttribute("aria-label", `Remover ${product.name}`);
+  deleteButton.addEventListener("click", () => openDelete(product));
+
+  actions.append(editButton, deleteButton);
+  actionsCell.append(actions);
+
+  row.append(
+    productCell,
+    pillCell(categoryLabel(product)),
+    textCell(product.unit || "—"),
+    textCell(formatPrice(product.price), "price"),
+    textCell(formatPrice(product.oldPrice)),
+    pillCell(product.badge),
+    actionsCell
+  );
+
+  return row;
 }
 
 function renderProducts() {
-  const query = elements.search.value.trim().toLocaleLowerCase("pt-BR");
-  const category = elements.categoryFilter.value;
+  $("productRows").replaceChildren();
 
-  const visible = products.filter((product) => {
-    const text = [
-      product.id, product.name, product.category, product.categoryLabel, product.unit, product.badge
-    ].join(" ").toLocaleLowerCase("pt-BR");
+  if (loading || listError) {
+    $("tableWrap").hidden = true;
+    $("listState").hidden = false;
+    $("listState").textContent = loading
+      ? "Carregando produtos..."
+      : listError;
 
-    return (!query || text.includes(query)) &&
-      (!category || String(product.category ?? "") === category);
-  });
+    $("listCount").textContent = loading
+      ? "Consultando catálogo."
+      : "Não foi possível carregar o catálogo.";
 
-  elements.productsBody.innerHTML = visible.map((product) => {
-    const image = imageUrl(product.image);
-    const imageMarkup = image
-      ? `<img class="thumbnail" src="${escapeHtml(image)}" alt="" loading="lazy">`
-      : '<span class="image-placeholder">Sem imagem</span>';
-
-    return `
-      <tr>
-        <td>
-          <div class="product-cell">
-            ${imageMarkup}
-            <div>
-              <span class="product-name">${escapeHtml(product.name || "Sem nome")}</span>
-              <span class="product-id">ID: ${escapeHtml(product.id)}</span>
-            </div>
-          </div>
-        </td>
-        <td><span class="category-pill">${escapeHtml(product.categoryLabel || product.category || "—")}</span></td>
-        <td>${escapeHtml(product.unit || "—")}</td>
-        <td class="price">${formatPrice(product.price)}</td>
-        <td class="old-price">${formatPrice(product.oldPrice)}</td>
-        <td>${escapeHtml(product.badge || "—")}</td>
-        <td>
-          <div class="row-actions">
-            <button class="action" type="button" data-action="edit" data-id="${escapeHtml(product.id)}">Editar</button>
-            <button class="action delete" type="button" data-action="delete" data-id="${escapeHtml(product.id)}">Excluir</button>
-          </div>
-        </td>
-      </tr>`;
-  }).join("");
-
-  elements.listState.hidden = visible.length > 0;
-  elements.tableWrap.hidden = visible.length === 0;
-
-  if (visible.length === 0) {
-    elements.listState.innerHTML = products.length
-      ? "<h3>Nenhum produto encontrado</h3><p>Altere os filtros ou a busca.</p>"
-      : "<h3>Nenhum produto cadastrado</h3><p>Use “Novo produto” para adicionar o primeiro item.</p>";
+    return;
   }
 
-  elements.listCount.textContent = `Exibindo ${visible.length} de ${products.length} produto(s).`;
+  const search = normalizeText($("search").value.trim());
+  const selectedCategory = $("categoryFilter").value;
+
+  const filtered = products.filter((product) => {
+    const searchable = normalizeText([
+      product.id,
+      product.name,
+      product.category,
+      product.categoryLabel
+    ].join(" "));
+
+    return searchable.includes(search) &&
+      (!selectedCategory || categoryKey(product) === selectedCategory);
+  });
+
+  $("tableWrap").hidden = filtered.length === 0;
+  $("listState").hidden = filtered.length > 0;
+
+  if (!filtered.length) {
+    $("listState").textContent = products.length
+      ? "Nenhum produto corresponde aos filtros informados."
+      : "Seu catálogo está vazio. Clique em “Novo produto” para começar.";
+  } else {
+    const fragment = document.createDocumentFragment();
+
+    filtered.forEach((product) => {
+      fragment.append(createRow(product));
+    });
+
+    $("productRows").append(fragment);
+  }
+
+  $("listCount").textContent =
+    `Exibindo ${filtered.length} de ${products.length} produto(s).`;
 }
 
 async function loadProducts() {
-  elements.listState.textContent = "Carregando produtos...";
-  elements.listState.hidden = false;
-  elements.tableWrap.hidden = true;
+  if (loading) return false;
+
+  loading = true;
+  listError = "";
+  $("refresh").disabled = true;
+  renderProducts();
 
   try {
-    const result = await request(`${API_BASE}produto/listar`);
-    if (!Array.isArray(result)) throw new Error("A resposta da API não contém uma lista de produtos.");
+    const data = await request("produto/listar");
 
-    products = result;
-    updateStats(products);
-    updateCategoryFilter(products);
-    renderProducts();
+    if (!Array.isArray(data)) {
+      throw new Error("A listagem deve retornar um array de produtos.");
+    }
+
+    products = data;
+    updateStats();
+    updateCategoryFilter();
+
+    return true;
   } catch (error) {
-    elements.listState.innerHTML = `<h3>Não foi possível carregar os produtos</h3><p>${escapeHtml(error.message)}</p>`;
-    elements.listCount.textContent = "Falha ao carregar a lista.";
+    listError = `Não foi possível listar os produtos: ${error.message}`;
+    return false;
+  } finally {
+    loading = false;
+    $("refresh").disabled = false;
+    renderProducts();
   }
 }
 
-function setPreview(file) {
-  if (previewObjectUrl) {
-    URL.revokeObjectURL(previewObjectUrl);
-    previewObjectUrl = null;
+function clearObjectUrl() {
+  if (objectUrl) {
+    URL.revokeObjectURL(objectUrl);
+    objectUrl = null;
   }
+}
+
+function setPreview(source) {
+  $("imagePreview").src = source || PLACEHOLDER;
+}
+
+$("imagePreview").addEventListener("error", () => {
+  if ($("imagePreview").getAttribute("src") !== PLACEHOLDER) {
+    setPreview(PLACEHOLDER);
+    $("imageHint").textContent =
+      "Não foi possível visualizar a imagem.";
+  }
+});
+
+function restoreImageSelection() {
+  clearObjectUrl();
+  $("imageFile").value = "";
+  $("clearImage").hidden = true;
+
+  const editing = editingId !== null;
+
+  setPreview(editing ? imageUrl(currentImage) : PLACEHOLDER);
+
+  $("fileName").textContent = editing
+    ? "Nenhuma nova imagem selecionada."
+    : "Nenhum arquivo selecionado.";
+
+  $("imageHint").textContent = editing
+    ? "A imagem atual será mantida se você não selecionar outra."
+    : "Selecione uma imagem para cadastrar o produto.";
+}
+
+function openProduct(product = null) {
+  $("productForm").reset();
+  $("formError").hidden = true;
+
+  editingId = product ? product.id : null;
+  currentImage = product?.image || "";
+
+  const editing = editingId !== null;
+
+  $("dialogTitle").textContent = editing
+    ? "Editar produto"
+    : "Novo produto";
+
+  $("saveProduct").textContent = editing
+    ? "Salvar alterações"
+    : "Cadastrar produto";
+
+  $("imageLabel").textContent = editing
+    ? "Imagem do produto"
+    : "Imagem do produto *";
+
+  ["name", "category", "categoryLabel", "unit", "badge"].forEach((field) => {
+    $(field).value = product?.[field] ?? "";
+  });
+
+  $("price").value = editing ? editablePrice(product.price) : "";
+  $("oldPrice").value = editing ? editablePrice(product.oldPrice) : "";
+
+  restoreImageSelection();
+  $("productDialog").showModal();
+  $("name").focus();
+}
+
+$("chooseImage").addEventListener("click", () => {
+  $("imageFile").click();
+});
+
+$("clearImage").addEventListener("click", restoreImageSelection);
+
+$("imageFile").addEventListener("change", () => {
+  const file = $("imageFile").files[0];
 
   if (!file) {
-    elements.imagePreview.textContent = "Sem imagem";
+    restoreImageSelection();
     return;
   }
 
-  previewObjectUrl = URL.createObjectURL(file);
+  if (!file.type.startsWith("image/")) {
+    restoreImageSelection();
+    showError("formError", "Selecione um arquivo de imagem.");
+    return;
+  }
 
-  const img = document.createElement("img");
+  clearObjectUrl();
+  $("formError").hidden = true;
 
-  img.src = previewObjectUrl;
-  img.alt = "Pré-visualização da imagem selecionada";
+  objectUrl = URL.createObjectURL(file);
+  setPreview(objectUrl);
 
-  elements.imagePreview.replaceChildren(img);
+  $("fileName").textContent =
+    `${file.name} • ${(file.size / 1024).toFixed(1)} KB`;
+
+  $("imageHint").textContent =
+    "A imagem será enviada quando você salvar o produto.";
+
+  $("clearImage").hidden = false;
+});
+
+function closeProduct() {
+  if (!saving) $("productDialog").close();
 }
 
-function openCreateDialog() {
-  editingId = null;
-  elements.productForm.reset();
+$("productDialog").addEventListener("close", () => {
+  clearObjectUrl();
+  $("imageFile").value = "";
+  setPreview(PLACEHOLDER);
+});
 
-  clearFormError();
-  setPreview(null);
-  elements.imageFile.required = true;
+$("productDialog").addEventListener("cancel", (event) => {
+  if (saving) event.preventDefault();
+});
 
-  $("#imageHelp").textContent = "Selecione uma imagem para cadastrar o produto. A imagem é obrigatória.";
+function setSaving(value) {
+  saving = value;
 
-  elements.dialogTitle.textContent = "Novo produto";
-  elements.saveProduct.textContent = "Cadastrar produto";
-  elements.productDialog.showModal();
+  $("productForm").querySelectorAll("button, input").forEach((element) => {
+    element.disabled = value;
+  });
+
+  $("saveProduct").textContent = value
+    ? "Salvando..."
+    : editingId !== null
+      ? "Salvar alterações"
+      : "Cadastrar produto";
 }
 
-function openEditDialog(product) {
-    editingId = product.id;
-    elements.productForm.reset();
+$("productForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (saving) return;
 
-    clearFormError();
-    setPreview(null);
+  $("formError").hidden = true;
 
-    $("#name").value = product.name ?? "";
-    $("#category").value = product.category ?? "";
-    $("#categoryLabel").value = product.categoryLabel ?? "";
-    $("#unit").value = product.unit ?? "";
-    $("#badge").value = product.badge ?? "";
-    $("#price").value = product.price ?? "";
-    $("#oldPrice").value = product.oldPrice ?? "";
+  const editing = editingId !== null;
+  const id = editingId;
+  const file = $("imageFile").files[0];
 
-    // Na atualização, a imagem não é obrigatória.
-    elements.imageFile.required = false;
+  let formData;
 
-    $("#imageHelp").textContent = "A imagem atual será mantida se nenhuma nova imagem for selecionada.";
-
-    elements.dialogTitle.textContent = "Atualizar produto";
-    elements.saveProduct.textContent = "Salvar alterações";
-
-    // Exibe a imagem atualmente cadastrada.
-    if (product.image) {
-        const image = new Image();
-
-        image.alt = "Imagem atual do produto";
-        image.src = imageUrl(product.image);
-        image.onerror = () => {
-            elements.imagePreview.textContent = "Imagem indisponível";
-        };
-
-        elements.imagePreview.replaceChildren(image);
-    } else {
-        elements.imagePreview.textContent = "Sem imagem";
-    }
-
-    elements.productDialog.showModal();
-}
-
-function closeProductDialog() {
-    elements.productDialog.close();
-
-    if (previewObjectUrl) {
-        URL.revokeObjectURL(previewObjectUrl);
-        previewObjectUrl = null;
-    }
-
-    elements.productForm.reset();
-    elements.imagePreview.textContent = "Sem imagem";
-    elements.imageFile.required = false;
-
-    clearFormError();
-
-    editingId = null;
-}
-
- function validateImage(file) {
-    if (!file) {
-        return "Selecione uma imagem.";
-    }
-
-    const allowed = [
-        "image/jpeg",
-        "image/png",
-        "image/webp"
-    ];
-
-    if (!allowed.includes(file.type)) {
-        return "Formato inválido. Use JPG, PNG ou WEBP.";
-    }
-
-    if (file.size > 5 * 1024 * 1024) {
-        return "A imagem deve ter no máximo 5 MB.";
-    }
-
-    return "";
-}
-
-async function saveProduct(event) {
-    event.preventDefault();
-
-    clearFormError();
-
-    const isEditing = editingId !== null;
-
-    const file = elements.imageFile.files[0];
-
-    // No cadastro, a imagem é obrigatória.
-    if (!isEditing && !file) {
-        showFormError("Selecione uma imagem para cadastrar o produto.");
-        return;
-    }
-
-    // Se houver uma imagem selecionada, valida o arquivo.
-    if (file) {
-        const imageError = validateImage(file);
-
-        if (imageError) {
-            showFormError(imageError);
-            return;
-        }
-    }
-
-    const formData = new FormData(elements.productForm);
-
-    // Não envia um arquivo vazio.
-    if (!file) {
-        formData.delete("image");
-    }
-
-    const productId = editingId;
-
-    const url = !isEditing
-        ? `${API_BASE}produto/cadastrar`
-        : `${API_BASE}produto/atualizar/${encodeURIComponent(productId)}`;
-
-    elements.saveProduct.disabled = true;
-
-    try {
-        await request(url, {
-            method: "POST",
-            body: formData
-        });
-
-        closeProductDialog();
-
-        showNotice(
-            isEditing
-                ? "Produto atualizado com sucesso."
-                : "Produto cadastrado com sucesso."
-        );
-
-        editingId = null;
-
-        await loadProducts();
-
-    } catch (error) {
-        showFormError(error.message);
-
-    } finally {
-        elements.saveProduct.disabled = false;
-    }
-}
-
-function openDeleteDialog(product) {
-  deletingId = product.id;
-  elements.deleteProductName.textContent = product.name || "este produto";
-  elements.deleteError.hidden = true;
-  elements.deleteDialog.showModal();
-}
-
-async function deleteProduct() {
-  if (deletingId === null) return;
-
-  elements.confirmDelete.disabled = true;
   try {
-    await request(`${API_BASE}produto/apagar/${encodeURIComponent(deletingId)}`, {
+    const name = $("name").value.trim();
+
+    if (!name) {
+      throw new Error("Informe o nome do produto.");
+    }
+
+    if (!editing && !file) {
+      throw new Error("Selecione uma imagem para cadastrar o produto.");
+    }
+
+    if (file && !file.type.startsWith("image/")) {
+      throw new Error("Selecione um arquivo de imagem.");
+    }
+
+    const payload = {
+      name,
+      category: $("category").value.trim(),
+      categoryLabel: $("categoryLabel").value.trim(),
+      unit: $("unit").value.trim(),
+      price: parsePrice($("price").value, "Preço atual"),
+      oldPrice: parsePrice($("oldPrice").value, "Preço anterior"),
+      badge: $("badge").value.trim()
+    };
+
+    formData = new FormData();
+
+    Object.entries(payload).forEach(([key, value]) => {
+      formData.append(key, value);
+    });
+
+    // Na edição, sem arquivo, o backend preserva a imagem atual.
+    if (file) {
+      formData.append("image", file);
+    }
+  } catch (error) {
+    showError("formError", error.message);
+    return;
+  }
+
+  setSaving(true);
+
+  try {
+    const path = editing
+      ? `produto/atualizar/${encodeURIComponent(id)}`
+      : "produto/cadastrar";
+
+    // Não definir Content-Type manualmente ao enviar FormData.
+    await request(path, {
+      method: "POST",
+      body: formData
+    });
+  } catch (error) {
+    showError("formError", error.message);
+    return;
+  } finally {
+    setSaving(false);
+  }
+
+  $("productDialog").close();
+
+  const refreshed = await loadProducts();
+  const message = editing
+    ? "Produto atualizado com sucesso."
+    : "Produto cadastrado com sucesso.";
+
+  showNotice(
+    refreshed
+      ? message
+      : `${message} Não foi possível recarregar a lista. ` +
+      "Clique em “Atualizar lista”.",
+    !refreshed
+  );
+});
+
+function openDelete(product) {
+  deletingId = product.id;
+  $("deleteError").hidden = true;
+
+  $("deleteDescription").textContent =
+    `Deseja remover “${product.name}” (ID #${product.id})?`;
+
+  $("deleteDialog").showModal();
+  $("cancelDelete").focus();
+}
+
+function closeDelete() {
+  if (!deleting) $("deleteDialog").close();
+}
+
+$("deleteDialog").addEventListener("cancel", (event) => {
+  if (deleting) event.preventDefault();
+});
+
+$("confirmDelete").addEventListener("click", async () => {
+  if (deleting || deletingId === null) return;
+
+  const id = deletingId;
+  deleting = true;
+  $("deleteError").hidden = true;
+
+  $("deleteDialog").querySelectorAll("button").forEach((button) => {
+    button.disabled = true;
+  });
+
+  $("confirmDelete").textContent = "Removendo...";
+
+  try {
+    await request(`produto/apagar/${encodeURIComponent(id)}`, {
       method: "POST"
     });
-    elements.deleteDialog.close();
-    showNotice("Produto removido com sucesso.");
-    deletingId = null;
-    await loadProducts();
   } catch (error) {
-    elements.deleteError.textContent = error.message;
-    elements.deleteError.hidden = false;
+    showError("deleteError", error.message);
+    return;
   } finally {
-    elements.confirmDelete.disabled = false;
-  }
-}
+    deleting = false;
 
-$("#newProduct").addEventListener("click", openCreateDialog);
-$("#reload").addEventListener("click", loadProducts);
-$("#closeProduct").addEventListener("click", closeProductDialog);
-$("#cancelProduct").addEventListener("click", closeProductDialog);
-elements.productForm.addEventListener("submit", saveProduct);
+    $("deleteDialog").querySelectorAll("button").forEach((button) => {
+      button.disabled = false;
+    });
 
-elements.imageFile.addEventListener("change", () => {
-  const file = elements.imageFile.files[0];
-
-  if (!file) {
-    return;
+    $("confirmDelete").textContent = "Remover produto";
   }
 
-  const error = validateImage(file);
+  $("deleteDialog").close();
+  deletingId = null;
 
-  if (error) {
-    elements.imageFile.value = "";
-    setPreview(null);
-    showFormError(error);
-    return;
-  }
+  const refreshed = await loadProducts();
 
-  clearFormError();
-  setPreview(file);
+  showNotice(
+    refreshed
+      ? "Produto removido com sucesso."
+      : "Produto removido, mas a lista não pôde ser recarregada. " +
+      "Clique em “Atualizar lista”.",
+    !refreshed
+  );
 });
 
-elements.productsBody.addEventListener("click", (event) => {
-  const button = event.target.closest("button[data-action]");
-  if (!button) return;
+$("newProduct").addEventListener("click", () => openProduct());
+$("refresh").addEventListener("click", loadProducts);
+$("search").addEventListener("input", renderProducts);
+$("categoryFilter").addEventListener("change", renderProducts);
 
-  const product = products.find((item) => String(item.id) === button.dataset.id);
-  if (!product) return;
+$("closeProduct").addEventListener("click", closeProduct);
+$("cancelProduct").addEventListener("click", closeProduct);
+$("closeDelete").addEventListener("click", closeDelete);
+$("cancelDelete").addEventListener("click", closeDelete);
 
-  if (button.dataset.action === "edit") openEditDialog(product);
-  if (button.dataset.action === "delete") openDeleteDialog(product);
-});
-
-$("#closeDelete").addEventListener("click", () => elements.deleteDialog.close());
-$("#cancelDelete").addEventListener("click", () => elements.deleteDialog.close());
-elements.confirmDelete.addEventListener("click", deleteProduct);
-elements.search.addEventListener("input", renderProducts);
-elements.categoryFilter.addEventListener("change", renderProducts);
-
+setPreview(PLACEHOLDER);
 loadProducts();

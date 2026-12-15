@@ -1,9 +1,9 @@
 {
   "name": "sabor",
   "version": "1.0.0",
-  "description": "> Primeiro passo >> Segundo passo",
+  "description": "> Primeiro Passo >> Segundo Passo",
   "license": "ISC",
-  "author": "Manuelly Maia",
+  "author": "Carlos de Araujo",
   "type": "commonjs",
   "main": "app.js",
   "scripts": {
